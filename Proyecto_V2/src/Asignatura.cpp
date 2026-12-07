@@ -7,6 +7,7 @@
 
 #include "Horario.h"
 #include "Asignatura.h"
+#include <iostream>
 
 ////////////////////////////////////////////////////////////////////////
 // Name:       Asignatura::getNrc()
@@ -64,7 +65,7 @@ void Asignatura::setNombre(std::string newNombre)
 
 Lista_Doble<Horario>& Asignatura::getHorarios(void)
 {
-   // TODO : implement
+   return horarios;
 }
 
 ////////////////////////////////////////////////////////////////////////
@@ -77,7 +78,7 @@ Lista_Doble<Horario>& Asignatura::getHorarios(void)
 
 void Asignatura::agregarHorario(Horario horario)
 {
-   // TODO : implement
+   horarios.insertarFinal(horario);
 }
 
 ////////////////////////////////////////////////////////////////////////
@@ -88,7 +89,8 @@ void Asignatura::agregarHorario(Horario horario)
 
 Asignatura::Asignatura()
 {
-   horario = NULL;
+   nrc = 0;
+   nombre = "";
 }
 
 ////////////////////////////////////////////////////////////////////////
@@ -99,7 +101,6 @@ Asignatura::Asignatura()
 
 Asignatura::~Asignatura()
 {
-   // TODO : implement
 }
 
 ////////////////////////////////////////////////////////////////////////
@@ -113,7 +114,8 @@ Asignatura::~Asignatura()
 
 Asignatura::Asignatura(int nrc, std::string nombre)
 {
-   // TODO : implement
+   this->nrc = nrc;
+   this->nombre = nombre;
 }
 
 ////////////////////////////////////////////////////////////////////////
@@ -126,7 +128,7 @@ Asignatura::Asignatura(int nrc, std::string nombre)
 
 bool Asignatura::operator==(Asignatura otro)
 {
-   // TODO : implement
+   return nrc == otro.nrc;
 }
 
 ////////////////////////////////////////////////////////////////////////
@@ -137,5 +139,8 @@ bool Asignatura::operator==(Asignatura otro)
 
 void Asignatura::imprimir(void)
 {
-   // TODO : implement
+   std::cout << "NRC: " << nrc << std::endl;
+   std::cout << "Nombre: " << nombre << std::endl;
+   std::cout << "Horarios: " << std::endl;
+   horarios.imprimir();
 }
