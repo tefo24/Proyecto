@@ -1,0 +1,41 @@
+/***********************************************************************
+ * Module:  Asignatura.h
+ * Author:  RIZEN 7
+ * Modified: domingo, 6 de diciembre de 2026 11:35:09
+ * Purpose: Declaration of the class Asignatura
+ ***********************************************************************/
+
+#if !defined(__Horario_Registro_Materia_Asignatura_h)
+#define __Horario_Registro_Materia_Asignatura_h
+
+class Horario;
+
+#include <Horario.h>
+
+class Asignatura
+{
+public:
+   int getNrc(void);
+   void setNrc(int newNrc);
+   std::string getNombre(void);
+   void setNombre(std::string newNombre);
+   Lista_Doble<Horario>& getHorarios(void);
+   void agregarHorario(Horario horario);
+   Asignatura();
+   ~Asignatura();
+   Asignatura(int nrc, std::string nombre);
+   bool operator__(Asignatura otro);
+   void imprimir(void);
+
+   Horario** horario;
+
+protected:
+private:
+   int nrc;
+   std::string nombre;
+   Lista_Doble<Horario> horarios;
+
+
+};
+
+#endif
