@@ -10,7 +10,7 @@
 
 class Asignatura;
 
-#include <Persona.h>
+#include "Persona.h"
 
 class Docente : public Persona
 {
@@ -23,7 +23,7 @@ public:
    bool franjaOcupada(std::string dia, int franja);
    int contarFranjasDia(std::string dia);
    Docente(std::string cedula, std::string nombre, std::string apellido, std::string correo);
-   bool operator__(Docente otro);
+   bool operator==(Docente otro);
    void imprimir(void);
 
    Asignatura** asignatura;

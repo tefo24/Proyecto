@@ -140,14 +140,14 @@ Tiempo::Tiempo(int hora, int minuto, int segundo)
 }
 
 ////////////////////////////////////////////////////////////////////////
-// Name:       Tiempo::operator__(Tiempo otro)
-// Purpose:    Implementation of Tiempo::operator__()
+// Name:       Tiempo::operator==(Tiempo otro)
+// Purpose:    Implementation of Tiempo::operator==()
 // Parameters:
 // - otro
 // Return:     bool
 ////////////////////////////////////////////////////////////////////////
 
-bool Tiempo::operator__(Tiempo otro)
+bool Tiempo::operator==(Tiempo otro)
 {
    // TODO : implement
 }

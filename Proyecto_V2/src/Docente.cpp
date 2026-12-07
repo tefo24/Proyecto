@@ -109,14 +109,14 @@ Docente::Docente(std::string cedula, std::string nombre, std::string apellido, s
 }
 
 ////////////////////////////////////////////////////////////////////////
-// Name:       Docente::operator__(Docente otro)
-// Purpose:    Implementation of Docente::operator__()
+// Name:       Docente::operator==(Docente otro)
+// Purpose:    Implementation of Docente::operator==()
 // Parameters:
 // - otro
 // Return:     bool
 ////////////////////////////////////////////////////////////////////////
 
-bool Docente::operator__(Docente otro)
+bool Docente::operator==(Docente otro)
 {
    // TODO : implement
 }

@@ -8,7 +8,7 @@
 #if !defined(__Horario_Registro_Materia_Tiempo_h)
 #define __Horario_Registro_Materia_Tiempo_h
 
-#include <Fecha.h>
+#include "Fecha.h"
 
 class Tiempo
 {
@@ -24,7 +24,7 @@ public:
    Tiempo();
    ~Tiempo();
    Tiempo(int hora, int minuto, int segundo);
-   bool operator__(Tiempo otro);
+   bool operator==(Tiempo otro);
    void imprimir(void);
    Tiempo horaActual(void);
 

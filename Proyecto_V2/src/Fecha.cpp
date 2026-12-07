@@ -116,14 +116,14 @@ Fecha::Fecha(int dia, int mes, int anio)
 }
 
 ////////////////////////////////////////////////////////////////////////
-// Name:       Fecha::operator__(Fecha otro)
-// Purpose:    Implementation of Fecha::operator__()
+// Name:       Fecha::operator==(Fecha otro)
+// Purpose:    Implementation of Fecha::operator==()
 // Parameters:
 // - otro
 // Return:     bool
 ////////////////////////////////////////////////////////////////////////
 
-bool Fecha::operator__(Fecha otro)
+bool Fecha::operator==(Fecha otro)
 {
    // TODO : implement
 }

@@ -10,7 +10,7 @@
 
 class Horario;
 
-#include <Horario.h>
+#include "Horario.h"
 
 class Asignatura
 {
@@ -24,7 +24,7 @@ public:
    Asignatura();
    ~Asignatura();
    Asignatura(int nrc, std::string nombre);
-   bool operator__(Asignatura otro);
+   bool operator==(Asignatura otro);
    void imprimir(void);
 
    Horario** horario;

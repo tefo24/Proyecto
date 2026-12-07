@@ -117,14 +117,14 @@ Asignatura::Asignatura(int nrc, std::string nombre)
 }
 
 ////////////////////////////////////////////////////////////////////////
-// Name:       Asignatura::operator__(Asignatura otro)
-// Purpose:    Implementation of Asignatura::operator__()
+// Name:       Asignatura::operator==(Asignatura otro)
+// Purpose:    Implementation of Asignatura::operator==()
 // Parameters:
 // - otro
 // Return:     bool
 ////////////////////////////////////////////////////////////////////////
 
-bool Asignatura::operator__(Asignatura otro)
+bool Asignatura::operator==(Asignatura otro)
 {
    // TODO : implement
 }

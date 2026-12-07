@@ -13,10 +13,10 @@ class Horario;
 class Tiempo;
 class Docente;
 
-#include <Tiempo.h>
-#include <Docente.h>
-#include <Asignatura.h>
-#include <Horario.h>
+#include "Tiempo.h"
+#include "Docente.h"
+#include "Asignatura.h"
+#include "Horario.h"
 
 class Registro
 {

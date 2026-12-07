@@ -20,7 +20,7 @@ public:
    Fecha();
    ~Fecha();
    Fecha(int dia, int mes, int anio);
-   bool operator__(Fecha otro);
+   bool operator==(Fecha otro);
    void imprimir(void);
    std::string obtenerDiaSemana(void);
    Fecha fechaActual(void);
