@@ -17,5 +17,6 @@ std::string leerCedula();                                             // pide ce
 int         leerNRC();                                                // pide NRC de 5 digitos
 std::string formatoNombre(std:: string texto);
 std::string leerSoloLetrasOpcional(std::string mensaje);
+std::string leerDia();
 
 #endif

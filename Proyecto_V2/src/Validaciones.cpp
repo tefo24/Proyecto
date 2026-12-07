@@ -174,3 +174,20 @@ string leerSoloLetrasOpcional(string mensaje) {
         cout << "  Error: solo se permiten letras (sin numeros ni simbolos).\n";
     }
 }
+
+string leerDia(){
+    cout << endl;
+    cout << "1. Lunes" << endl;
+    cout << "2. Martes" << endl;
+    cout << "3. Miercoles" << endl;
+    cout << "4. Jueves" << endl;
+    cout << "5. Viernes" << endl;
+    int opcion = leerEnteroRango("Escoja el dia (1-5): ", 1, 5);
+    switch (opcion){
+        case 1: return "Lunes";
+        case 2: return "Martes";
+        case 3: return "Miercoles";
+        case 4: return "Jueves";
+        default: return "Viernes";
+    }
+}
