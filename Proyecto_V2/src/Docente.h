@@ -8,14 +8,15 @@
 #if !defined(__Horario_Registro_Materia_Docente_h)
 #define __Horario_Registro_Materia_Docente_h
 
-class Asignatura;
-
+#include <string>
 #include "Persona.h"
+#include "Asignatura.h"
+#include "Lista_Doble.h"
 
 class Docente : public Persona
 {
 public:
-   Lista_Doble<Asignatura> getAsignaturas(void);
+   Lista_Doble<Asignatura>& getAsignaturas(void);
    Docente();
    ~Docente();
    std::string getCorreo(void);
@@ -26,14 +27,10 @@ public:
    bool operator==(Docente otro);
    void imprimir(void);
 
-   Asignatura** asignatura;
-
 protected:
 private:
    Lista_Doble<Asignatura> asignaturas;
    std::string correo;
-
-
 };
 
 #endif

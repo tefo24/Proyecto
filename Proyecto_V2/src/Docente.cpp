@@ -7,6 +7,7 @@
 
 #include "Asignatura.h"
 #include "Docente.h"
+#include <iostream>
 
 ////////////////////////////////////////////////////////////////////////
 // Name:       Docente::getAsignaturas()
@@ -76,7 +77,21 @@ void Docente::setCorreo(std::string newCorreo)
 
 bool Docente::franjaOcupada(std::string dia, int franja)
 {
-   // TODO : implement
+   Nodo<Asignatura>* actual = asignaturas.getCabeza();
+   while (actual != nullptr)
+   {
+      Nodo<Horario>* aux = actual->getDato().getHorarios().getCabeza();
+      while (aux != nullptr)
+      {
+         if (aux->getDato().getDia() == dia && aux->getDato().getFranja() == franja)
+         {
+            return true;
+         }
+         aux = aux->getSiguiente();
+      }
+      actual = actual->getSiguiente();
+   }
+   return false;
 }
 
 ////////////////////////////////////////////////////////////////////////
@@ -89,7 +104,22 @@ bool Docente::franjaOcupada(std::string dia, int franja)
 
 int Docente::contarFranjasDia(std::string dia)
 {
-   // TODO : implement
+   int contador = 0;
+   Nodo<Asignatura>* actual = asignaturas.getCabeza();
+   while (actual != nullptr)
+   {
+      Nodo<Horario>* aux = actual->getDato().getHorarios().getCabeza();
+      while (aux != nullptr)
+      {
+         if (aux->getDato().getDia() == dia)
+         {
+            contador++;
+         }
+         aux = aux->getSiguiente();
+      }
+      actual = actual->getSiguiente();
+   }
+   return contador;
 }
 
 ////////////////////////////////////////////////////////////////////////
@@ -104,8 +134,9 @@ int Docente::contarFranjasDia(std::string dia)
 ////////////////////////////////////////////////////////////////////////
 
 Docente::Docente(std::string cedula, std::string nombre, std::string apellido, std::string correo)
+   : Persona(cedula, nombre, apellido)
 {
-   // TODO : implement
+   this->correo = correo;
 }
 
 ////////////////////////////////////////////////////////////////////////
@@ -118,7 +149,7 @@ Docente::Docente(std::string cedula, std::string nombre, std::string apellido, s
 
 bool Docente::operator==(Docente otro)
 {
-   // TODO : implement
+   return cedula == otro.cedula;
 }
 
 ////////////////////////////////////////////////////////////////////////
@@ -129,5 +160,21 @@ bool Docente::operator==(Docente otro)
 
 void Docente::imprimir(void)
 {
-   // TODO : implement
+   imprimirDatosPersonales();
+   std::cout << "   Correo  : " << correo << std::endl;
+   std::cout << "   Asignaturas:" << std::endl;
+   if (asignaturas.estaVacia())
+   {
+      std::cout << "      (sin asignaturas asignadas)" << std::endl;
+   }
+   else
+   {
+      Nodo<Asignatura>* actual = asignaturas.getCabeza();
+      while (actual != nullptr)
+      {
+         std::cout << "      NRC " << actual->getDato().getNrc() << " - " << actual->getDato().getNombre() << std::endl;
+         actual = actual->getSiguiente();
+      }
+   }
+   std::cout << "   ------------------------------" << std::endl;
 }

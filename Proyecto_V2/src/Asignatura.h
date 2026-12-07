@@ -8,7 +8,8 @@
 #if !defined(__Horario_Registro_Materia_Asignatura_h)
 #define __Horario_Registro_Materia_Asignatura_h
 
-class Horario;
+#include <string>
+#include "Lista_Doble.h"
 
 #include "Horario.h"
 
@@ -27,7 +28,6 @@ public:
    bool operator==(Asignatura otro);
    void imprimir(void);
 
-   Horario** horario;
 
 protected:
 private:

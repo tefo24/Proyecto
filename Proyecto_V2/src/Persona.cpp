@@ -1,11 +1,12 @@
 /***********************************************************************
  * Module:  Persona.cpp
  * Author:  RIZEN 7
- * Modified: sábado, 31 de octubre de 2026 14:30:00
+ * Modified: sï¿½bado, 31 de octubre de 2026 14:30:00
  * Purpose: Implementation of the class Persona
  ***********************************************************************/
 
 #include "Persona.h"
+#include <iostream>
 
 ////////////////////////////////////////////////////////////////////////
 // Name:       Persona::getCedula()
@@ -87,6 +88,9 @@ void Persona::setApellido(std::string newApellido)
 
 Persona::Persona()
 {
+   cedula = "";
+   nombre = "";
+   apellido = "";
 }
 
 ////////////////////////////////////////////////////////////////////////
@@ -97,7 +101,6 @@ Persona::Persona()
 
 Persona::~Persona()
 {
-   // TODO : implement
 }
 
 ////////////////////////////////////////////////////////////////////////
@@ -112,7 +115,9 @@ Persona::~Persona()
 
 Persona::Persona(std::string cedula, std::string nombre, std::string apellido)
 {
-   // TODO : implement
+   this->cedula = cedula;
+   this->nombre = nombre;
+   this->apellido = apellido;
 }
 
 ////////////////////////////////////////////////////////////////////////
@@ -123,5 +128,7 @@ Persona::Persona(std::string cedula, std::string nombre, std::string apellido)
 
 void Persona::imprimirDatosPersonales(void)
 {
-   // TODO : implement
+   std::cout << "   Cedula  : " << cedula << std::endl;
+   std::cout << "   Nombre  : " << nombre << std::endl;
+   std::cout << "   Apellido: " << apellido << std::endl;
 }
