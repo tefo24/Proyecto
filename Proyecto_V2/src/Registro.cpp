@@ -10,6 +10,8 @@
 #include "Tiempo.h"
 #include "Docente.h"
 #include "Registro.h"
+#include "Validaciones.h"
+#include <iostream>
 
 ////////////////////////////////////////////////////////////////////////
 // Name:       Registro::getCedula()
@@ -87,10 +89,11 @@ Tiempo Registro::getHora_Salida(void)
 
 Registro::Registro()
 {
-   asignatura = NULL;
-   horario = NULL;
-   tiempo = NULL;
-   docente = NULL;
+   cedula = "";
+   nrc = 0;
+   id_Horario = 0;
+   hora_Entrada = Tiempo(-1, -1, -1);
+   hora_Salida = Tiempo(-1, -1, -1);
 }
 
 ////////////////////////////////////////////////////////////////////////
@@ -101,7 +104,6 @@ Registro::Registro()
 
 Registro::~Registro()
 {
-   // TODO : implement
 }
 
 ////////////////////////////////////////////////////////////////////////
@@ -114,7 +116,12 @@ Registro::~Registro()
 
 bool Registro::registrarEntrada(Tiempo hora_Actual)
 {
-   // TODO : implement
+   if (hora_Entrada.getHora() != -1)
+   {
+      return false;
+   }
+   hora_Entrada = hora_Actual;
+   return true;
 }
 
 ////////////////////////////////////////////////////////////////////////
@@ -127,7 +134,16 @@ bool Registro::registrarEntrada(Tiempo hora_Actual)
 
 bool Registro::registrarSalida(Tiempo hora_Actual)
 {
-   // TODO : implement
+   if (hora_Entrada.getHora() == -1)
+   {
+      return false;
+   }
+   if (hora_Salida.getHora() != -1)
+   {
+      return false;
+   }
+   hora_Salida = hora_Actual;
+   return true;
 }
 
 ////////////////////////////////////////////////////////////////////////
@@ -140,7 +156,28 @@ bool Registro::registrarSalida(Tiempo hora_Actual)
 
 int Registro::seleccionarAsignatura(Docente docente)
 {
-   // TODO : implement
+   Lista_Doble<Asignatura>& asignaturas = docente.getAsignaturas();
+   if (asignaturas.estaVacia())
+   {
+      std::cout << "El docente no tiene asignaturas asignadas." << std::endl;
+      return -1;
+   }
+   int contador = 0;
+   Nodo<Asignatura>* actual = asignaturas.getCabeza();
+   while (actual != nullptr)
+   {
+      contador++;
+      std::cout << contador << ". NRC " << actual->getDato().getNrc() << " - " << actual->getDato().getNombre() << std::endl;
+      actual = actual->getSiguiente();
+   }
+   int opcion = leerEnteroRango("Seleccione la asignatura: ", 1, contador);
+   actual = asignaturas.getCabeza();
+   for (int i = 1; i < opcion; i++)
+   {
+      actual = actual->getSiguiente();
+   }
+   nrc = actual->getDato().getNrc();
+   return nrc;
 }
 
 ////////////////////////////////////////////////////////////////////////
@@ -153,7 +190,29 @@ int Registro::seleccionarAsignatura(Docente docente)
 
 int Registro::seleccionarHorario(Asignatura asignatura)
 {
-   // TODO : implement
+   Lista_Doble<Horario>& horarios = asignatura.getHorarios();
+   if (horarios.estaVacia())
+   {
+      std::cout << "La asignatura no tiene horarios registrados." << std::endl;
+      return -1;
+   }
+   int contador = 0;
+   Nodo<Horario>* actual = horarios.getCabeza();
+   while (actual != nullptr)
+   {
+      contador++;
+      std::cout << contador << ".";
+      actual->getDato().imprimir();
+      actual = actual->getSiguiente();
+   }
+   int opcion = leerEnteroRango("Seleccione el horario: ", 1, contador);
+   actual = horarios.getCabeza();
+   for (int i = 1; i < opcion; i++)
+   {
+      actual = actual->getSiguiente();
+   }
+   id_Horario = actual->getDato().getId_Horario();
+   return id_Horario;
 }
 
 ////////////////////////////////////////////////////////////////////////
@@ -166,7 +225,28 @@ int Registro::seleccionarHorario(Asignatura asignatura)
 
 bool Registro::validarFecha(Horario horario)
 {
-   // TODO : implement
+   Fecha hoy;
+   hoy = hoy.fechaActual();
+   Fecha inicioPeriodo(21, 9, 2026);
+   Fecha finPeriodo(29, 1, 2027);
+   Fecha inicioReceso(24, 12, 2026);
+   Fecha finReceso(3, 1, 2027);
+   if (hoy < inicioPeriodo || finPeriodo < hoy)
+   {
+      std::cout << "La fecha esta fuera del periodo academico." << std::endl;
+      return false;
+   }
+   if (!(hoy < inicioReceso) && !(finReceso < hoy))
+   {
+      std::cout << "No hay clases durante el receso." << std::endl;
+      return false;
+   }
+   if (hoy.obtenerDiaSemana() != horario.getDia())
+   {
+      std::cout << "Hoy es " << hoy.obtenerDiaSemana() << ", el horario es para el " << horario.getDia() << "." << std::endl;
+      return false;
+   }
+   return true;
 }
 
 ////////////////////////////////////////////////////////////////////////
@@ -181,7 +261,11 @@ bool Registro::validarFecha(Horario horario)
 
 Registro::Registro(std::string cedula, int nrc, int id_Horario)
 {
-   // TODO : implement
+   this->cedula = cedula;
+   this->nrc = nrc;
+   this->id_Horario = id_Horario;
+   hora_Entrada = Tiempo(-1, -1, -1);
+   hora_Salida = Tiempo(-1, -1, -1);
 }
 
 ////////////////////////////////////////////////////////////////////////
@@ -194,7 +278,7 @@ Registro::Registro(std::string cedula, int nrc, int id_Horario)
 
 bool Registro::operator==(Registro otro)
 {
-   // TODO : implement
+   return cedula == otro.cedula && id_Horario == otro.id_Horario && hora_Entrada.getFecha() == otro.hora_Entrada.getFecha();
 }
 
 ////////////////////////////////////////////////////////////////////////
@@ -205,5 +289,24 @@ bool Registro::operator==(Registro otro)
 
 void Registro::imprimir(void)
 {
-   // TODO : implement
+   std::cout << "Cedula: " << cedula << " | NRC: " << nrc << " | Horario: " << id_Horario;
+   std::cout << " | Entrada: ";
+   if (hora_Entrada.getHora() == -1)
+   {
+      std::cout << "No registrada";
+   }
+   else
+   {
+      hora_Entrada.imprimir();
+   }
+   std::cout << " | Salida: ";
+   if (hora_Salida.getHora() == -1)
+   {
+      std::cout << "No registrada";
+   }
+   else
+   {
+      hora_Salida.imprimir();
+   }
+   std::cout << std::endl;
 }

@@ -8,11 +8,7 @@
 #if !defined(__Horario_Registro_Materia_Registro_h)
 #define __Horario_Registro_Materia_Registro_h
 
-class Asignatura;
-class Horario;
-class Tiempo;
-class Docente;
-
+#include <string>
 #include "Tiempo.h"
 #include "Docente.h"
 #include "Asignatura.h"
@@ -38,11 +34,6 @@ public:
    bool operator==(Registro otro);
    void imprimir(void);
 
-   Asignatura* asignatura;
-   Horario* horario;
-   Tiempo** tiempo;
-   Docente* docente;
-
 protected:
 private:
    std::string cedula;
@@ -50,8 +41,6 @@ private:
    int id_Horario;
    Tiempo hora_Entrada;
    Tiempo hora_Salida;
-
-
 };
 
 #endif
