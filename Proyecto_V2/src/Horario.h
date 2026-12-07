@@ -8,7 +8,7 @@
 #if !defined(__Horario_Registro_Materia_Horario_h)
 #define __Horario_Registro_Materia_Horario_h
 
-class Tiempo;
+#include <string>
 
 #include "Tiempo.h"
 #include "Fecha.h"
@@ -35,7 +35,6 @@ public:
    bool estaOcupado(void);
    void ocupar(void);
 
-   Tiempo** tiempo;
 
 protected:
 private:

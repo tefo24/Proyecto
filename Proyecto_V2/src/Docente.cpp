@@ -15,7 +15,7 @@
 // Return:     Lista_Doble<Asignatura>
 ////////////////////////////////////////////////////////////////////////
 
-Lista_Doble<Asignatura> Docente::getAsignaturas(void)
+Lista_Doble<Asignatura>& Docente::getAsignaturas(void)
 {
    return asignaturas;
 }
@@ -26,9 +26,9 @@ Lista_Doble<Asignatura> Docente::getAsignaturas(void)
 // Return:     
 ////////////////////////////////////////////////////////////////////////
 
-Docente::Docente()
+Docente::Docente() : Persona()
 {
-   asignatura = NULL;
+   correo = "";
 }
 
 ////////////////////////////////////////////////////////////////////////
@@ -39,7 +39,6 @@ Docente::Docente()
 
 Docente::~Docente()
 {
-   // TODO : implement
 }
 
 ////////////////////////////////////////////////////////////////////////
