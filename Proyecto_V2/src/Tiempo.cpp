@@ -6,6 +6,8 @@
  ***********************************************************************/
 
 #include "Tiempo.h"
+#include <iostream>
+#include <ctime>
 
 ////////////////////////////////////////////////////////////////////////
 // Name:       Tiempo::getHora()
@@ -111,6 +113,9 @@ void Tiempo::setFecha(Fecha newFecha)
 
 Tiempo::Tiempo()
 {
+   hora = 0;
+   minuto = 0;
+   segundo = 0;
 }
 
 ////////////////////////////////////////////////////////////////////////
@@ -121,7 +126,6 @@ Tiempo::Tiempo()
 
 Tiempo::~Tiempo()
 {
-   // TODO : implement
 }
 
 ////////////////////////////////////////////////////////////////////////
@@ -136,7 +140,9 @@ Tiempo::~Tiempo()
 
 Tiempo::Tiempo(int hora, int minuto, int segundo)
 {
-   // TODO : implement
+   this->hora = hora;
+   this->minuto = minuto;
+   this->segundo = segundo;
 }
 
 ////////////////////////////////////////////////////////////////////////
@@ -149,7 +155,7 @@ Tiempo::Tiempo(int hora, int minuto, int segundo)
 
 bool Tiempo::operator==(Tiempo otro)
 {
-   // TODO : implement
+   return hora == otro.hora && minuto == otro.minuto && segundo == otro.segundo && fecha == otro.fecha;
 }
 
 ////////////////////////////////////////////////////////////////////////
@@ -160,7 +166,14 @@ bool Tiempo::operator==(Tiempo otro)
 
 void Tiempo::imprimir(void)
 {
-   // TODO : implement
+   fecha.imprimir();
+   std::cout << " ";
+   if (hora < 10) std::cout << "0";
+   std::cout << hora << ":";
+   if (minuto < 10) std::cout << "0";
+   std::cout << minuto << ":";
+   if (segundo < 10) std::cout << "0";
+   std::cout << segundo;
 }
 
 ////////////////////////////////////////////////////////////////////////
@@ -171,5 +184,9 @@ void Tiempo::imprimir(void)
 
 Tiempo Tiempo::horaActual(void)
 {
-   // TODO : implement
+   time_t ahora = time(nullptr);
+   tm* local = localtime(&ahora);
+   Tiempo actual(local->tm_hour, local->tm_min, local->tm_sec);
+   actual.setFecha(fecha.fechaActual());
+   return actual;
 }

@@ -6,6 +6,8 @@
  ***********************************************************************/
 
 #include "Fecha.h"
+#include <iostream>
+#include <ctime>
 
 ////////////////////////////////////////////////////////////////////////
 // Name:       Fecha::getDia()
@@ -87,6 +89,9 @@ void Fecha::setAnio(int newAnio)
 
 Fecha::Fecha()
 {
+   dia = 1;
+   mes = 1;
+   anio = 2026;
 }
 
 ////////////////////////////////////////////////////////////////////////
@@ -97,7 +102,6 @@ Fecha::Fecha()
 
 Fecha::~Fecha()
 {
-   // TODO : implement
 }
 
 ////////////////////////////////////////////////////////////////////////
@@ -112,7 +116,9 @@ Fecha::~Fecha()
 
 Fecha::Fecha(int dia, int mes, int anio)
 {
-   // TODO : implement
+   this->dia = dia;
+   this->mes = mes;
+   this->anio = anio;
 }
 
 ////////////////////////////////////////////////////////////////////////
@@ -125,7 +131,7 @@ Fecha::Fecha(int dia, int mes, int anio)
 
 bool Fecha::operator==(Fecha otro)
 {
-   // TODO : implement
+   return dia == otro.dia && mes == otro.mes && anio == otro.anio;
 }
 
 ////////////////////////////////////////////////////////////////////////
@@ -136,7 +142,10 @@ bool Fecha::operator==(Fecha otro)
 
 void Fecha::imprimir(void)
 {
-   // TODO : implement
+   if (dia < 10) std::cout << "0";
+   std::cout << dia << "/";
+   if (mes < 10) std::cout << "0";
+   std::cout << mes << "/" << anio;
 }
 
 ////////////////////////////////////////////////////////////////////////
@@ -147,7 +156,26 @@ void Fecha::imprimir(void)
 
 std::string Fecha::obtenerDiaSemana(void)
 {
-   // TODO : implement
+   int m = mes;
+   int a = anio;
+   if (m < 3)
+   {
+      m = m + 12;
+      a = a - 1;
+   }
+   int k = a % 100;
+   int j = a / 100;
+   int h = (dia + (13 * (m + 1)) / 5 + k + k / 4 + j / 4 + 5 * j) % 7;
+   switch (h)
+   {
+      case 0: return "Sabado";
+      case 1: return "Domingo";
+      case 2: return "Lunes";
+      case 3: return "Martes";
+      case 4: return "Miercoles";
+      case 5: return "Jueves";
+      default: return "Viernes";
+   }
 }
 
 ////////////////////////////////////////////////////////////////////////
@@ -158,7 +186,9 @@ std::string Fecha::obtenerDiaSemana(void)
 
 Fecha Fecha::fechaActual(void)
 {
-   // TODO : implement
+   time_t ahora = time(nullptr);
+   tm* local = localtime(&ahora);
+   return Fecha(local->tm_mday, local->tm_mon + 1, local->tm_year + 1900);
 }
 
 ////////////////////////////////////////////////////////////////////////
@@ -171,7 +201,39 @@ Fecha Fecha::fechaActual(void)
 
 Fecha Fecha::sumarDias(int dias)
 {
-   // TODO : implement
+   Fecha resultado(dia, mes, anio);
+   for (int i = 0; i < dias; i++)
+   {
+      int diasMes = 31;
+      if (resultado.mes == 4 || resultado.mes == 6 || resultado.mes == 9 || resultado.mes == 11)
+      {
+         diasMes = 30;
+      }
+      else if (resultado.mes == 2)
+      {
+         bool bisiesto = (resultado.anio % 4 == 0 && resultado.anio % 100 != 0) || resultado.anio % 400 == 0;
+         if (bisiesto)
+         {
+            diasMes = 29;
+         }
+         else
+         {
+            diasMes = 28;
+         }
+      }
+      resultado.dia++;
+      if (resultado.dia > diasMes)
+      {
+         resultado.dia = 1;
+         resultado.mes++;
+         if (resultado.mes > 12)
+         {
+            resultado.mes = 1;
+            resultado.anio++;
+         }
+      }
+   }
+   return resultado;
 }
 
 ////////////////////////////////////////////////////////////////////////
@@ -184,5 +246,13 @@ Fecha Fecha::sumarDias(int dias)
 
 bool Fecha::operator<(Fecha otra)
 {
-   // TODO : implement
+   if (anio != otra.anio)
+   {
+      return anio < otra.anio;
+   }
+   if (mes != otra.mes)
+   {
+      return mes < otra.mes;
+   }
+   return dia < otra.dia;
 }

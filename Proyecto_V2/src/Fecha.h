@@ -8,6 +8,8 @@
 #if !defined(__Horario_Registro_Materia_Fecha_h)
 #define __Horario_Registro_Materia_Fecha_h
 
+#include <string>
+
 class Fecha
 {
 public:
@@ -32,8 +34,6 @@ private:
    int dia;
    int mes;
    int anio;
-
-
 };
 
 #endif
