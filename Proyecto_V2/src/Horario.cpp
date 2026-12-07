@@ -7,6 +7,7 @@
 
 #include "Tiempo.h"
 #include "Horario.h"
+#include <iostream>
 
 ////////////////////////////////////////////////////////////////////////
 // Name:       Horario::getId_Horario()
@@ -76,6 +77,8 @@ std::string Horario::getDia(void)
 void Horario::setDia(std::string newDia)
 {
    dia = newDia;
+   generarFecha();
+   asignarFranja(franja);
 }
 
 ////////////////////////////////////////////////////////////////////////
@@ -108,7 +111,10 @@ Fecha Horario::getFecha(void)
 
 Horario::Horario()
 {
-   tiempo = NULL;
+   id_Horario = 0;
+   dia = "";
+   franja = 0;
+   ocupada = false;
 }
 
 ////////////////////////////////////////////////////////////////////////
@@ -119,7 +125,6 @@ Horario::Horario()
 
 Horario::~Horario()
 {
-   // TODO : implement
 }
 
 ////////////////////////////////////////////////////////////////////////
@@ -134,7 +139,12 @@ Horario::~Horario()
 
 Horario::Horario(int id_Horario, std::string dia, int franja)
 {
-   // TODO : implement
+   this->id_Horario = id_Horario;
+   this->dia = dia;
+   this->franja = 0;
+   ocupada = false;
+   generarFecha();
+   asignarFranja(franja);
 }
 
 ////////////////////////////////////////////////////////////////////////
@@ -147,7 +157,7 @@ Horario::Horario(int id_Horario, std::string dia, int franja)
 
 bool Horario::operator==(Horario otro)
 {
-   // TODO : implement
+   return id_Horario == otro.id_Horario;
 }
 
 ////////////////////////////////////////////////////////////////////////
@@ -158,7 +168,13 @@ bool Horario::operator==(Horario otro)
 
 void Horario::imprimir(void)
 {
-   // TODO : implement
+   std::cout << "      ID " << id_Horario << " | " << dia << " | Franja " << franja << " (";
+   if (hora_Inicio.getHora() < 10) std::cout << "0";
+   std::cout << hora_Inicio.getHora() << ":00 - ";
+   if (hora_Fin.getHora() < 10) std::cout << "0";
+   std::cout << hora_Fin.getHora() << ":00) | Inicia: ";
+   fecha.imprimir();
+   std::cout << std::endl;
 }
 
 ////////////////////////////////////////////////////////////////////////
@@ -171,7 +187,16 @@ void Horario::imprimir(void)
 
 void Horario::asignarFranja(int numFranja)
 {
-   // TODO : implement
+   if (numFranja < 1 || numFranja > 7)
+   {
+      return;
+   }
+   franja = numFranja;
+   int inicio = 7 + (numFranja - 1) * 2;
+   hora_Inicio = Tiempo(inicio, 0, 0);
+   hora_Fin = Tiempo(inicio + 2, 0, 0);
+   hora_Inicio.setFecha(fecha);
+   hora_Fin.setFecha(fecha);
 }
 
 ////////////////////////////////////////////////////////////////////////
@@ -182,8 +207,17 @@ void Horario::asignarFranja(int numFranja)
 
 void Horario::mostrarFranjas(void)
 {
-   // TODO : implement
-}
+   std::cout << std::endl;
+   for (int i = 1; i <= 7; i++)
+   {
+      int inicio = 7 + (i - 1) * 2;
+      std::cout << i << ". ";
+      if (inicio < 10) std::cout << "0";
+      std::cout << inicio << ":00 - ";
+      if (inicio + 2 < 10) std::cout << "0";
+      std::cout << inicio + 2 << ":00" << std::endl;
+   }
+}  
 
 ////////////////////////////////////////////////////////////////////////
 // Name:       Horario::generarFecha()
@@ -193,7 +227,16 @@ void Horario::mostrarFranjas(void)
 
 void Horario::generarFecha(void)
 {
-   // TODO : implement
+   Fecha inicioPeriodo(21, 9, 2026);
+   fecha = inicioPeriodo;
+   for (int i = 0; i < 7; i++)
+   {
+      if (fecha.obtenerDiaSemana() == dia)
+      {
+         return;
+      }
+      fecha = fecha.sumarDias(1);
+   }
 }
 
 ////////////////////////////////////////////////////////////////////////
@@ -204,7 +247,7 @@ void Horario::generarFecha(void)
 
 bool Horario::estaOcupado(void)
 {
-   // TODO : implement
+   return ocupada;
 }
 
 ////////////////////////////////////////////////////////////////////////
@@ -215,5 +258,5 @@ bool Horario::estaOcupado(void)
 
 void Horario::ocupar(void)
 {
-   // TODO : implement
+   ocupada = true;
 }
