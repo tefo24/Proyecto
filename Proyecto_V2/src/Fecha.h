@@ -28,6 +28,11 @@ public:
    Fecha fechaActual(void);
    Fecha sumarDias(int dias);
    bool operator<(Fecha otra);
+   bool esBisiesto(void);
+   int diasDelMes(void);
+   bool esValida(void);
+   bool estaEnPeriodo(void);
+   bool esFinDeSemana(void);
 
 protected:
 private:

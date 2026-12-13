@@ -12,6 +12,9 @@
 #include "Registro.h"
 #include "Validaciones.h"
 #include <iostream>
+#include <iomanip>
+#include "Calendario.h"
+#include "RadixSort.h"
 
 ////////////////////////////////////////////////////////////////////////
 // Name:       Registro::getCedula()
@@ -162,12 +165,14 @@ int Registro::seleccionarAsignatura(Docente docente)
       std::cout << "El docente no tiene asignaturas asignadas." << std::endl;
       return -1;
    }
+   RadixSort<Asignatura> radix;
+   radix.ordenar(asignaturas, &Asignatura::getNrc);
    int contador = 0;
    Nodo<Asignatura>* actual = asignaturas.getCabeza();
    while (actual != nullptr)
    {
       contador++;
-      std::cout << contador << ". NRC " << actual->getDato().getNrc() << " - " << actual->getDato().getNombre() << std::endl;
+      std::cout << contador << ". NRC " << actual->getDato().getNrcTexto() << " - " << actual->getDato().getNombre() << std::endl;
       actual = actual->getSiguiente();
    }
    int opcion = leerEnteroRango("Seleccione la asignatura: ", 1, contador);
@@ -226,27 +231,8 @@ int Registro::seleccionarHorario(Asignatura asignatura)
 bool Registro::validarFecha(Horario horario)
 {
    Fecha hoy;
-   hoy = hoy.fechaActual();
-   Fecha inicioPeriodo(21, 9, 2026);
-   Fecha finPeriodo(29, 1, 2027);
-   Fecha inicioReceso(24, 12, 2026);
-   Fecha finReceso(3, 1, 2027);
-   if (hoy < inicioPeriodo || finPeriodo < hoy)
-   {
-      std::cout << "La fecha esta fuera del periodo academico." << std::endl;
-      return false;
-   }
-   if (!(hoy < inicioReceso) && !(finReceso < hoy))
-   {
-      std::cout << "No hay clases durante el receso." << std::endl;
-      return false;
-   }
-   if (hoy.obtenerDiaSemana() != horario.getDia())
-   {
-      std::cout << "Hoy es " << hoy.obtenerDiaSemana() << ", el horario es para el " << horario.getDia() << "." << std::endl;
-      return false;
-   }
-   return true;
+   Calendario calendario("Matriz");
+   return validarFecha(horario, hoy.fechaActual(), calendario);
 }
 
 ////////////////////////////////////////////////////////////////////////
@@ -278,7 +264,9 @@ Registro::Registro(std::string cedula, int nrc, int id_Horario)
 
 bool Registro::operator==(Registro otro)
 {
-   return cedula == otro.cedula && id_Horario == otro.id_Horario && hora_Entrada.getFecha() == otro.hora_Entrada.getFecha();
+   return cedula == otro.cedula && nrc == otro.nrc &&
+          id_Horario == otro.id_Horario &&
+          hora_Entrada.getFecha() == otro.hora_Entrada.getFecha();
 }
 
 ////////////////////////////////////////////////////////////////////////
@@ -289,7 +277,8 @@ bool Registro::operator==(Registro otro)
 
 void Registro::imprimir(void)
 {
-   std::cout << "Cedula: " << cedula << " | NRC: " << nrc << " | Horario: " << id_Horario;
+   std::cout << "Cedula: " << cedula << " | NRC: " << std::setfill('0') << std::setw(4) << nrc
+             << std::setfill(' ') << " | Horario: " << id_Horario;
    std::cout << " | Entrada: ";
    if (hora_Entrada.getHora() == -1)
    {
@@ -309,4 +298,50 @@ void Registro::imprimir(void)
       hora_Salida.imprimir();
    }
    std::cout << std::endl;
+}
+
+bool Registro::tieneEntrada(void)
+{
+   return hora_Entrada.esValida();
+}
+
+bool Registro::tieneSalida(void)
+{
+   return hora_Salida.esValida();
+}
+
+bool Registro::validarFecha(Horario& horario, Fecha fecha, Calendario& calendario)
+{
+   if (!calendario.esLaboral(fecha))
+   {
+      std::cout << "No hay clases: " << calendario.motivoNoLaboral(fecha) << std::endl;
+      return false;
+   }
+   if (!horario.coincideFecha(fecha))
+   {
+      std::cout << "El horario seleccionado no corresponde a esta fecha." << std::endl;
+      return false;
+   }
+   return true;
+}
+
+// Las sobrecargas con horario y calendario se usan para asistencia nueva.
+// Las funciones originales se conservan para recuperar el historial TXT.
+bool Registro::registrarEntrada(Tiempo actual, Horario& horario, Calendario& calendario)
+{
+   if (tieneEntrada() || horario.getId_Horario() != id_Horario ||
+       !horario.permiteEntrada(actual, calendario))
+      return false;
+   return registrarEntrada(actual);
+}
+
+bool Registro::registrarSalida(Tiempo actual, Horario& horario, Calendario& calendario)
+{
+   if (!tieneEntrada() || tieneSalida() || horario.getId_Horario() != id_Horario ||
+       !(actual.getFecha() == hora_Entrada.getFecha()) ||
+       !horario.permiteSalida(actual, calendario))
+      return false;
+   if (actual.enMinutos() < hora_Entrada.enMinutos())
+      return false;
+   return registrarSalida(actual);
 }

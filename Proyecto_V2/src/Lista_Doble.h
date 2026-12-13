@@ -37,6 +37,45 @@ public:
         }
     }
 
+    // Extrae el primer nodo sin liberar su memoria.
+    // Quien lo recibe debe insertarlo en otra lista o eliminarlo.
+    Nodo<T>* extraerInicio() {
+        if (estaVacia()) {
+            return nullptr;
+        }
+
+        Nodo<T>* nodo = cabeza;
+        cabeza = cabeza->getSiguiente();
+
+        if (cabeza == nullptr) {
+            cola = nullptr;
+        } else {
+            cabeza->setAnterior(nullptr);
+        }
+
+        nodo->setSiguiente(nullptr);
+        nodo->setAnterior(nullptr);
+        return nodo;
+    }
+
+    // Recibe un nodo previamente extraido de una lista.
+    void insertarNodoFinal(Nodo<T>* nodo) {
+        if (nodo == nullptr) {
+            return;
+        }
+
+        nodo->setSiguiente(nullptr);
+        nodo->setAnterior(cola);
+
+        if (estaVacia()) {
+            cabeza = nodo;
+        } else {
+            cola->setSiguiente(nodo);
+        }
+
+        cola = nodo;
+    }
+
     void insertarInicio(T dato) {
         Nodo<T>* nuevo = new Nodo<T>(dato);
         if (estaVacia()){

@@ -27,9 +27,14 @@ public:
    ~Registro();
    bool registrarEntrada(Tiempo hora_Actual);
    bool registrarSalida(Tiempo hora_Actual);
+   bool registrarEntrada(Tiempo actual, Horario& horario, Calendario& calendario);
+   bool registrarSalida(Tiempo actual, Horario& horario, Calendario& calendario);
+   bool tieneEntrada(void);
+   bool tieneSalida(void);
    int seleccionarAsignatura(Docente docente);
    int seleccionarHorario(Asignatura asignatura);
    bool validarFecha(Horario horario);
+   bool validarFecha(Horario& horario, Fecha fecha, Calendario& calendario);
    Registro(std::string cedula, int nrc, int id_Horario);
    bool operator==(Registro otro);
    void imprimir(void);

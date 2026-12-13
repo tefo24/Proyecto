@@ -23,6 +23,10 @@ public:
    void setCorreo(std::string newCorreo);
    bool franjaOcupada(std::string dia, int franja);
    int contarFranjasDia(std::string dia);
+   bool franjaOcupada(Fecha fecha, int franja);
+   int contarFranjasDia(Fecha fecha);
+   int cargaHorariaDia(Fecha fecha);
+   bool puedeAsignar(Asignatura& asignatura, bool mostrarError = true);
    Docente(std::string cedula, std::string nombre, std::string apellido, std::string correo);
    bool operator==(Docente otro);
    void imprimir(void);

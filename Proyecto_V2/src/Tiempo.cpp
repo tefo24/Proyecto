@@ -186,7 +186,40 @@ Tiempo Tiempo::horaActual(void)
 {
    time_t ahora = time(nullptr);
    tm* local = localtime(&ahora);
+   if (local == nullptr)
+      return Tiempo(-1, -1, -1);
+
    Tiempo actual(local->tm_hour, local->tm_min, local->tm_sec);
-   actual.setFecha(fecha.fechaActual());
+   Fecha hoy(local->tm_mday, local->tm_mon + 1, local->tm_year + 1900);
+   actual.setFecha(hoy);
    return actual;
+}
+
+// Comprueba una hora del dia. El valor -1 representa un registro pendiente.
+bool Tiempo::esValida(void)
+{
+   return hora >= 0 && hora < 24 &&
+          minuto >= 0 && minuto < 60 &&
+          segundo >= 0 && segundo < 60;
+}
+
+// Convierte la hora a minutos transcurridos desde las 00:00.
+int Tiempo::enMinutos(void)
+{
+   if (!esValida())
+      return -1;
+
+   return hora * 60 + minuto;
+}
+
+// Compara horas del mismo dia con precision de minutos.
+// La fecha se valida por separado en el modulo de asistencia.
+bool Tiempo::dentroDeTolerancia(Tiempo programada, int tolerancia)
+{
+   if (!esValida() || !programada.esValida() || tolerancia < 0)
+      return false;
+
+   int diferencia = enMinutos() - programada.enMinutos();
+
+   return diferencia >= -tolerancia && diferencia <= tolerancia;
 }

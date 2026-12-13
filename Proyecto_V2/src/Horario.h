@@ -13,6 +13,8 @@
 #include "Tiempo.h"
 #include "Fecha.h"
 
+class Calendario;
+
 class Horario
 {
 public:
@@ -27,6 +29,14 @@ public:
    Horario();
    ~Horario();
    Horario(int id_Horario, std::string dia, int franja);
+   Horario(int id_Horario, Fecha fecha, int franja);
+   bool fijarFecha(Fecha nuevaFecha);
+   bool esSemanal(void);
+   bool coincideFecha(Fecha consulta);
+   bool esValido(Calendario& calendario);
+   bool seCruza(Horario otro);
+   bool permiteEntrada(Tiempo actual, Calendario& calendario);
+   bool permiteSalida(Tiempo actual, Calendario& calendario);
    bool operator==(Horario otro);
    void imprimir(void);
    void asignarFranja(int numFranja);
@@ -45,6 +55,7 @@ private:
    int franja;
    Fecha fecha;
    bool ocupada;
+   bool semanal;
 
 
 };

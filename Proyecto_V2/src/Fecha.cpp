@@ -156,6 +156,9 @@ void Fecha::imprimir(void)
 
 std::string Fecha::obtenerDiaSemana(void)
 {
+   if (!esValida())
+      return "Fecha invalida";
+
    int m = mes;
    int a = anio;
    if (m < 3)
@@ -202,27 +205,13 @@ Fecha Fecha::fechaActual(void)
 Fecha Fecha::sumarDias(int dias)
 {
    Fecha resultado(dia, mes, anio);
-   for (int i = 0; i < dias; i++)
+   if (!resultado.esValida())
+      return resultado;
+
+   while (dias > 0)
    {
-      int diasMes = 31;
-      if (resultado.mes == 4 || resultado.mes == 6 || resultado.mes == 9 || resultado.mes == 11)
-      {
-         diasMes = 30;
-      }
-      else if (resultado.mes == 2)
-      {
-         bool bisiesto = (resultado.anio % 4 == 0 && resultado.anio % 100 != 0) || resultado.anio % 400 == 0;
-         if (bisiesto)
-         {
-            diasMes = 29;
-         }
-         else
-         {
-            diasMes = 28;
-         }
-      }
       resultado.dia++;
-      if (resultado.dia > diasMes)
+      if (resultado.dia > resultado.diasDelMes())
       {
          resultado.dia = 1;
          resultado.mes++;
@@ -232,6 +221,26 @@ Fecha Fecha::sumarDias(int dias)
             resultado.anio++;
          }
       }
+      dias--;
+   }
+
+   while (dias < 0)
+   {
+      if (resultado.dia == 1 && resultado.mes == 1 && resultado.anio == 1)
+         return Fecha(0, 0, 0);
+
+      resultado.dia--;
+      if (resultado.dia == 0)
+      {
+         resultado.mes--;
+         if (resultado.mes == 0)
+         {
+            resultado.mes = 12;
+            resultado.anio--;
+         }
+         resultado.dia = resultado.diasDelMes();
+      }
+      dias++;
    }
    return resultado;
 }
@@ -255,4 +264,63 @@ bool Fecha::operator<(Fecha otra)
       return mes < otra.mes;
    }
    return dia < otra.dia;
+}
+
+// Determina si el anio es bisiesto.
+bool Fecha::esBisiesto(void)
+{
+   return (anio % 4 == 0 && anio % 100 != 0) || anio % 400 == 0;
+}
+
+// Cantidad de dias del mes, sin arreglos.
+int Fecha::diasDelMes(void)
+{
+   if (mes < 1 || mes > 12)
+      return 0;
+
+   if (mes == 2)
+   {
+      if (esBisiesto())
+         return 29;
+      return 28;
+   }
+
+   if (mes == 4 || mes == 6 || mes == 9 || mes == 11)
+      return 30;
+
+   return 31;
+}
+
+// Comprueba que la fecha exista en el calendario.
+bool Fecha::esValida(void)
+{
+   if (anio < 1 || mes < 1 || mes > 12)
+      return false;
+
+   return dia >= 1 && dia <= diasDelMes();
+}
+
+// Periodo de clases SII 2026, con ambos extremos incluidos.
+bool Fecha::estaEnPeriodo(void)
+{
+   if (!esValida())
+      return false;
+
+   Fecha inicio(21, 9, 2026);
+   Fecha fin(29, 1, 2027);
+
+   if (*this < inicio || fin < *this)
+      return false;
+
+   return true;
+}
+
+// Identifica sabados y domingos.
+bool Fecha::esFinDeSemana(void)
+{
+   if (!esValida())
+      return false;
+
+   std::string nombreDia = obtenerDiaSemana();
+   return nombreDia == "Sabado" || nombreDia == "Domingo";
 }

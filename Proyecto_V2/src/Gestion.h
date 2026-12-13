@@ -13,6 +13,7 @@ void consultarAsignatura(Lista_Doble<Asignatura>& asignaturas);
 void eliminarAsignatura(Lista_Doble<Asignatura>& asignaturas);
 void imprimirAsignaturas(Lista_Doble<Asignatura>& asignaturas);
 bool franjaRepetida(Asignatura& asignatura, std::string dia, int franja);
+bool franjaRepetida(Asignatura& asignatura, Fecha fecha, int franja);
 
 void ingresarDocente(Lista_Doble<Docente>& docentes, Lista_Doble<Asignatura>& asignaturas);
 void consultarDocente(Lista_Doble<Docente>& docentes);

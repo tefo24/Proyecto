@@ -27,6 +27,9 @@ public:
    bool operator==(Tiempo otro);
    void imprimir(void);
    Tiempo horaActual(void);
+   bool esValida(void);
+   int enMinutos(void);
+   bool dentroDeTolerancia(Tiempo programada, int tolerancia = 10);
 
 protected:
 private:

@@ -7,6 +7,7 @@
 
 #include "Tiempo.h"
 #include "Horario.h"
+#include "Calendario.h"
 #include <iostream>
 
 ////////////////////////////////////////////////////////////////////////
@@ -77,6 +78,7 @@ std::string Horario::getDia(void)
 void Horario::setDia(std::string newDia)
 {
    dia = newDia;
+   semanal = true;
    generarFecha();
    asignarFranja(franja);
 }
@@ -115,6 +117,7 @@ Horario::Horario()
    dia = "";
    franja = 0;
    ocupada = false;
+   semanal = true;
 }
 
 ////////////////////////////////////////////////////////////////////////
@@ -143,6 +146,7 @@ Horario::Horario(int id_Horario, std::string dia, int franja)
    this->dia = dia;
    this->franja = 0;
    ocupada = false;
+   semanal = true;
    generarFecha();
    asignarFranja(franja);
 }
@@ -172,7 +176,11 @@ void Horario::imprimir(void)
    if (hora_Inicio.getHora() < 10) std::cout << "0";
    std::cout << hora_Inicio.getHora() << ":00 - ";
    if (hora_Fin.getHora() < 10) std::cout << "0";
-   std::cout << hora_Fin.getHora() << ":00) | Inicia: ";
+   std::cout << hora_Fin.getHora() << ":00) | ";
+   if (semanal)
+      std::cout << "Semanal desde: ";
+   else
+      std::cout << "Fecha: ";
    fecha.imprimir();
    std::cout << std::endl;
 }
@@ -227,6 +235,7 @@ void Horario::mostrarFranjas(void)
 
 void Horario::generarFecha(void)
 {
+   semanal = true;
    Fecha inicioPeriodo(21, 9, 2026);
    fecha = inicioPeriodo;
    for (int i = 0; i < 7; i++)
@@ -237,6 +246,7 @@ void Horario::generarFecha(void)
       }
       fecha = fecha.sumarDias(1);
    }
+   fecha = Fecha(0, 0, 0);
 }
 
 ////////////////////////////////////////////////////////////////////////
@@ -259,4 +269,81 @@ bool Horario::estaOcupado(void)
 void Horario::ocupar(void)
 {
    ocupada = true;
+}
+
+// Horario para una fecha unica, sin eliminar el constructor semanal.
+Horario::Horario(int id_Horario, Fecha fecha, int franja)
+{
+   this->id_Horario = id_Horario;
+   this->franja = 0;
+   ocupada = false;
+   semanal = false;
+   this->fecha = Fecha(0, 0, 0);
+   fijarFecha(fecha);
+   asignarFranja(franja);
+}
+
+// No cambia el horario si la fecha es invalida.
+bool Horario::fijarFecha(Fecha nuevaFecha)
+{
+   if (!nuevaFecha.estaEnPeriodo() || nuevaFecha.esFinDeSemana())
+      return false;
+
+   fecha = nuevaFecha;
+   dia = fecha.obtenerDiaSemana();
+   semanal = false;
+   asignarFranja(franja);
+   return true;
+}
+
+bool Horario::esSemanal(void)
+{
+   return semanal;
+}
+
+// Comprueba si existe una clase en la fecha indicada.
+bool Horario::coincideFecha(Fecha consulta)
+{
+   if (franja < 1 || franja > 7 || !fecha.estaEnPeriodo() ||
+       !consulta.estaEnPeriodo() || consulta.esFinDeSemana())
+      return false;
+
+   if (semanal)
+      return !(consulta < fecha) && consulta.obtenerDiaSemana() == dia;
+
+   return consulta == fecha;
+}
+
+// El calendario de la sede descarta feriados, receso y fines de semana.
+bool Horario::esValido(Calendario& calendario)
+{
+   return coincideFecha(fecha) && calendario.esLaboral(fecha);
+}
+
+// Detecta coincidencia de franja y fecha, incluyendo horarios semanales.
+bool Horario::seCruza(Horario otro)
+{
+   if (franja != otro.franja || !coincideFecha(fecha) ||
+       !otro.coincideFecha(otro.fecha))
+      return false;
+
+   if (semanal && otro.semanal)
+      return dia == otro.dia;
+   if (semanal)
+      return coincideFecha(otro.fecha);
+   return otro.coincideFecha(fecha);
+}
+
+bool Horario::permiteEntrada(Tiempo actual, Calendario& calendario)
+{
+   Fecha hoy = actual.getFecha();
+   return coincideFecha(hoy) && calendario.esLaboral(hoy) &&
+          actual.dentroDeTolerancia(hora_Inicio, 10);
+}
+
+bool Horario::permiteSalida(Tiempo actual, Calendario& calendario)
+{
+   Fecha hoy = actual.getFecha();
+   return coincideFecha(hoy) && calendario.esLaboral(hoy) &&
+          actual.dentroDeTolerancia(hora_Fin, 10);
 }

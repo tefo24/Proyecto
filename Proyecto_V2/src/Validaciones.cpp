@@ -1,189 +1,219 @@
 #include "Validaciones.h"
 #include <iostream>
-#include <cctype>
 #include <cstdlib>
 
 using namespace std;
 
-// solo digitos 
-bool soloNumeros(string texto) {
+// Lee una letra ASCII o una letra espanola codificada en UTF-8.
+// Avanza el puntero hasta el siguiente caracter completo.
+static bool leerLetra(const char*& it,
+                      const char* fin, unsigned int& letra){
+    if (it == fin) return false;
+    unsigned char c = *it++;
+    if ((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z')){
+        letra = c;
+        return true;
+    }
+    if (c != 0xC3 || it == fin) return false;
+    unsigned char b = *it++;
+    switch (b){
+        case 0x81: case 0x89: case 0x8D: case 0x93:
+        case 0x9A: case 0x9C: case 0x91:
+        case 0xA1: case 0xA9: case 0xAD: case 0xB3:
+        case 0xBA: case 0xBC: case 0xB1:
+            letra = 0x40 + b;
+            return true;
+        default: return false;
+    }
+}
+
+bool soloNumeros(string texto){
     if (texto.empty()) return false;
-    for (size_t i = 0; i < texto.size(); i++) {
-        if (!isdigit((unsigned char)texto[i])) return false;
+    const char* p = texto.c_str();
+    const char* fin = p + texto.size();
+    while (p != fin){
+        if (*p < '0' || *p > '9') return false;
+        p++;
     }
     return true;
 }
 
-//solo letras con espacios 
-bool soloLetras(string texto) {
+// Para asignaturas y nombres completos guardados en archivos.
+bool soloLetras(string texto){
     bool hayLetra = false;
-    for (size_t i = 0; i < texto.size(); i++) {
-        unsigned char c = texto[i];
-        if (isalpha(c)) {
-            hayLetra = true;
-        } else if (c != ' ') {
-            return false;   // un numero o simbolo
-        }
+    const char* it = texto.c_str();
+    const char* fin = it + texto.size();
+    while (it != fin){
+        if (*it == ' '){ ++it; continue; }
+        unsigned int letra;
+        if (!leerLetra(it, fin, letra)) return false;
+        hayLetra = true;
     }
-    return hayLetra;        // evita que sea solo espacios o vacio
+    return hayLetra;
 }
 
+// Para un nombre o apellido individual: no admite espacios.
+bool soloPalabra(string texto){
+    return soloLetras(texto) && texto.find(' ') == string::npos;
+}
 
-bool validarCedula(string cedula) {
+bool validarCedula(string cedula){
     if (cedula.size() != 10 || !soloNumeros(cedula)) return false;
-
-    int provincia = (cedula[0] - '0') * 10 + (cedula[1] - '0');
-    if (provincia < 1 || provincia > 24) return false;
-
-    if (cedula[2] - '0' >= 6) return false;
-
+    const char* p = cedula.c_str();
+    int provincia = (*p - '0') * 10 + (*(p + 1) - '0');
+    if (provincia < 1 || provincia > 24 || *(p + 2) >= '6') return false;
     int suma = 0;
-    for (int i = 0; i < 9; i++) {
-        int digito = cedula[i] - '0';
-        int multiplicador = (i % 2 == 0) ? 2 : 1;   // posiciones 1,3,5,7,9 x2
-        int producto = digito * multiplicador;
+    for (int i = 0; i < 9; i++){
+        int producto = (*p - '0');
+        if (i % 2 == 0) producto *= 2;
         if (producto > 9) producto -= 9;
         suma += producto;
+        p++;
     }
-
-    int verificador = (10 - (suma % 10)) % 10;
-    return verificador == (cedula[9] - '0');
+    int verificador = (10 - suma % 10) % 10;
+    return verificador == *p - '0';
 }
 
-//lectura de datos hasta que este correcto
-int leerEntero(string mensaje) {
+static string leerLinea(string mensaje){
+    cout << mensaje;
     string entrada;
-    while (true) {
-        cout << mensaje;
-        if (!getline(cin, entrada)){
-    cin.clear();
-    cout << "\n  Error: entrada no valida.\n";
-    continue;
+    if (!getline(cin, entrada)){
+        cout << "\nFin de entrada.\n";
+        exit(EXIT_SUCCESS);
+    }
+    return entrada;
 }
-        // maximo 9 digitos para que el numero quepa en un int
-        if (soloNumeros(entrada) && entrada.size() <= 9) {
+
+int leerEntero(string mensaje){
+    while (true){
+        string entrada = leerLinea(mensaje);
+        if (soloNumeros(entrada) && entrada.size() <= 9)
             return atoi(entrada.c_str());
-        }
-        cout << "  Error: ingrese solo numeros (sin letras ni simbolos).\n";
+        cout << "Error: ingrese solo numeros (maximo 9 digitos).\n";
     }
 }
 
-int leerEnteroRango(string mensaje, int min, int max) {
-    while (true) {
+int leerEnteroRango(string mensaje, int min, int max){
+    while (true){
         int n = leerEntero(mensaje);
         if (n >= min && n <= max) return n;
-        cout << "  Error: el numero debe estar entre " << min << " y " << max << ".\n";
+        cout << "Error: ingrese un numero entre " << min << " y " << max << ".\n";
     }
 }
 
-string leerTexto(string mensaje) {
-    string entrada;
-    while (true) {
-        cout << mensaje;
-        if (!getline(cin, entrada)){
-        cin.clear();
-        cout << "\n  Error: entrada no valida.\n";
-        continue;
-}
-        // no vacio y no solo espacios
-        bool hayAlgo = false;
-        for (size_t i = 0; i < entrada.size(); i++) {
-            if (entrada[i] != ' ') hayAlgo = true;
-        }
-        if (hayAlgo) return entrada;
-        cout << "  Error: el texto no puede estar vacio.\n";
+string leerTexto(string mensaje){
+    while (true){
+        string entrada = leerLinea(mensaje);
+        if (entrada.find_first_not_of(" \t\r\n") != string::npos) return entrada;
+        cout << "Error: el texto no puede estar vacio.\n";
     }
 }
 
-string leerSoloLetras(string mensaje) {
-    string entrada;
-    while (true) {
-        cout << mensaje;
-        if (!getline(cin, entrada)){
-        cin.clear();
-        cout << "\n  Error: entrada no valida.\n";
-        continue;
-}
+string leerSoloLetras(string mensaje){
+    while (true){
+        string entrada = leerLinea(mensaje);
         if (soloLetras(entrada)) return entrada;
-        cout << "  Error: solo se permiten letras (sin numeros ni simbolos).\n";
+        cout << "Error: solo se permiten letras y espacios.\n";
     }
 }
 
-string leerCedula() {
-    string entrada;
-    while (true) {
-        cout << "Cedula (10 digitos): ";
-        if (!getline(cin, entrada)){
-        cin.clear();
-        cout << "\n  Error: entrada no valida.\n";
-        continue;
+string leerNombreIndividual(string mensaje){
+    while (true){
+        string entrada = leerLinea(mensaje);
+        if (soloPalabra(entrada)) return entrada;
+        cout << "Error: ingrese una palabra, solo letras, sin espacios.\n";
+    }
 }
+
+string leerSoloLetrasOpcional(string mensaje){
+    while (true){
+        string entrada = leerLinea(mensaje);
+        if (entrada.empty() || soloPalabra(entrada)) return entrada;
+        cout << "Error: ingrese una palabra o presione ENTER para omitir.\n";
+    }
+}
+
+string leerCedula(){
+    while (true){
+        string entrada = leerLinea("Cedula (10 digitos): ");
         if (validarCedula(entrada)) return entrada;
-        cout << "  Error: cedula ecuatoriana no valida.\n";
+        cout << "Error: cedula ecuatoriana no valida.\n";
     }
 }
 
-int leerNRC() {
-    string entrada;
-    while (true) {
-        cout << "NRC: ";
-        if (!getline(cin, entrada)){
-            cin.clear();
-            cout << "\n  Error: entrada no valida.\n";
-            continue;
+int leerNRC(){
+    while (true){
+        string entrada = leerLinea("NRC (0001-9999): ");
+        if (soloNumeros(entrada) && entrada.size() <= 4){
+            int n = atoi(entrada.c_str());
+            if (n >= 1) return n;
         }
-        if (entrada.size() >= 3 && entrada.size() <= 5 && soloNumeros(entrada)) return atoi(entrada.c_str());
-        cout << "  Error: el NRC debe tener entre 3 y 5 numeros.\n";
+        cout << "Error: ingrese un NRC entre 0001 y 9999.\n";
+    }
+}
+
+static unsigned int minuscula(unsigned int c){
+    if ((c >= 'A' && c <= 'Z') || (c >= 0xC0 && c <= 0xDE)) return c + 32;
+    return c;
+}
+
+static void agregarLetra(string& texto, unsigned int c){
+    if (c < 128) texto += static_cast<char>(c);
+    else {
+        texto += static_cast<char>(0xC3);
+        texto += static_cast<char>(c - 0x40);
     }
 }
 
 string formatoNombre(string texto){
-    bool inicioPalabra = true;
-    for (size_t i = 0; i < texto.size(); i++){
-        if (texto[i] == ' '){
-            inicioPalabra = true;
-        }else if (inicioPalabra){
-            if (texto[i] >= 'a' && texto[i] <= 'z'){
-                texto[i] = texto[i] - 32;
-            }
-            inicioPalabra = false;
-        }else{
-            if (texto[i] >= 'A' && texto[i] <= 'Z'){
-                texto[i] = texto[i] + 32;
-            }
-        }
-    }
-    return texto;
-}
-
-string leerSoloLetrasOpcional(string mensaje) {
-    string entrada;
-    while (true) {
-        cout << mensaje;
-        if (!getline(cin, entrada)){
-            cin.clear();
-            cout << "\n  Error: entrada no valida.\n";
+    string resultado;
+    bool inicio = true;
+    const char* it = texto.c_str();
+    const char* fin = it + texto.size();
+    while (it != fin){
+        if (*it == ' '){ resultado += *it++; inicio = true; continue; }
+        const char* anterior = it;
+        unsigned int c;
+        if (!leerLetra(it, fin, c)){
+            // Conserva caracteres ajenos al nombre si se recibe texto no validado.
+            it = anterior;
+            resultado += *it++;
+            inicio = false;
             continue;
         }
-        bool vacio = true;
-        for (size_t i = 0; i < entrada.size(); i++){
-            if (entrada[i] != ' ') vacio = false;
-        }
-        if (vacio) return "";
-        if (soloLetras(entrada)) return entrada;
-        cout << "  Error: solo se permiten letras (sin numeros ni simbolos).\n";
+        c = minuscula(c);
+        if (inicio && ((c >= 'a' && c <= 'z') || (c >= 0xE0 && c <= 0xFE))) c -= 32;
+        agregarLetra(resultado, c);
+        inicio = false;
     }
+    return resultado;
+}
+
+// Normaliza letras para generar correos institucionales ASCII.
+string sinTildes(string texto){
+    string resultado;
+    const char* it = texto.c_str();
+    const char* fin = it + texto.size();
+    while (it != fin){
+        unsigned int c;
+        if (!leerLetra(it, fin, c)) continue;
+        c = minuscula(c);
+        switch (c){
+            case 0xE1: c = 'a'; break;
+            case 0xE9: c = 'e'; break;
+            case 0xED: c = 'i'; break;
+            case 0xF3: c = 'o'; break;
+            case 0xFA: case 0xFC: c = 'u'; break;
+            case 0xF1: c = 'n'; break;
+        }
+        resultado += static_cast<char>(c);
+    }
+    return resultado;
 }
 
 string leerDia(){
-    cout << endl;
-    cout << "1. Lunes" << endl;
-    cout << "2. Martes" << endl;
-    cout << "3. Miercoles" << endl;
-    cout << "4. Jueves" << endl;
-    cout << "5. Viernes" << endl;
-    int opcion = leerEnteroRango("Escoja el dia (1-5): ", 1, 5);
-    switch (opcion){
+    cout << "\n1. Lunes\n2. Martes\n3. Miercoles\n4. Jueves\n5. Viernes\n";
+    switch (leerEnteroRango("Escoja el dia (1-5): ", 1, 5)){
         case 1: return "Lunes";
         case 2: return "Martes";
         case 3: return "Miercoles";
