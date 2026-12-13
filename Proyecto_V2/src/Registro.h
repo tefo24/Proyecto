@@ -33,7 +33,6 @@ public:
    bool tieneSalida(void);
    int seleccionarAsignatura(Docente docente);
    int seleccionarHorario(Asignatura asignatura);
-   bool validarFecha(Horario horario);
    bool validarFecha(Horario& horario, Fecha fecha, Calendario& calendario);
    Registro(std::string cedula, int nrc, int id_Horario);
    bool operator==(Registro otro);

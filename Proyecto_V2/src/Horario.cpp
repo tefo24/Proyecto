@@ -314,7 +314,7 @@ bool Horario::coincideFecha(Fecha consulta)
    return consulta == fecha;
 }
 
-// El calendario de la sede descarta feriados, receso y fines de semana.
+// El calendario descarta feriados, receso y fines de semana.
 bool Horario::esValido(Calendario& calendario)
 {
    return coincideFecha(fecha) && calendario.esLaboral(fecha);

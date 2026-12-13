@@ -92,7 +92,6 @@ Asignatura::Asignatura()
 {
    nrc = 0;
    nombre = "";
-   sede = "Sin definir";
    departamento = "Sin definir";
 }
 
@@ -119,7 +118,6 @@ Asignatura::Asignatura(int nrc, std::string nombre)
 {
    this->nrc = nrc;
    this->nombre = nombre;
-   sede = "Sin definir";
    departamento = "Sin definir";
 }
 
@@ -146,15 +144,12 @@ void Asignatura::imprimir(void)
 {
    std::cout << "NRC: " << getNrcTexto() << std::endl;
    std::cout << "Nombre: " << nombre << std::endl;
-   std::cout << "Sede: " << sede << std::endl;
    std::cout << "Departamento: " << departamento << std::endl;
    std::cout << "Horarios: " << std::endl;
    horarios.imprimir();
 }
 
-std::string Asignatura::getSede(void) { return sede; }
 std::string Asignatura::getDepartamento(void) { return departamento; }
-void Asignatura::setSede(std::string nuevaSede) { sede = nuevaSede; }
 void Asignatura::setDepartamento(std::string nuevoDepartamento) {
    departamento = nuevoDepartamento;
 }
@@ -167,32 +162,19 @@ std::string Asignatura::getNrcTexto(void)
    return texto;
 }
 
-void Asignatura::seleccionarUbicacion(void)
+void Asignatura::seleccionarDepartamento(void)
 {
-   std::cout << "\nSEDES ESPE\n1. Matriz (Sangolqui)\n2. Latacunga\n3. Santo Domingo\n";
-   int opcion = leerEnteroRango("Sede: ", 1, 3);
-   if (opcion == 1) sede = "Matriz";
-   else if (opcion == 2) sede = "Latacunga";
-   else sede = "Santo Domingo";
-
    Lista_Doble<std::string> departamentos;
    departamentos.insertarFinal("Ciencias Exactas");
    departamentos.insertarFinal("Ciencias de la Computacion");
-   if (opcion == 1 || opcion == 3)
-      departamentos.insertarFinal("Ciencias de la Vida y de la Agricultura");
-   if (opcion != 3) {
-      departamentos.insertarFinal("Ciencias Economicas, Administrativas y de Comercio");
-      departamentos.insertarFinal("Ciencias de la Energia y Mecanica");
-      departamentos.insertarFinal("Electrica, Electronica y Telecomunicaciones");
-      departamentos.insertarFinal("Seguridad y Defensa");
-      departamentos.insertarFinal("Ciencias Humanas y Sociales");
-   }
-   if (opcion == 1) {
-      departamentos.insertarFinal("Ciencias de la Tierra y de la Construccion");
-      departamentos.insertarFinal("Ciencias Medicas");
-   }
-   if (opcion == 2)
-      departamentos.insertarFinal("Lenguas");
+   departamentos.insertarFinal("Ciencias de la Vida y de la Agricultura");
+   departamentos.insertarFinal("Ciencias Economicas, Administrativas y de Comercio");
+   departamentos.insertarFinal("Ciencias de la Energia y Mecanica");
+   departamentos.insertarFinal("Electrica, Electronica y Telecomunicaciones");
+   departamentos.insertarFinal("Seguridad y Defensa");
+   departamentos.insertarFinal("Ciencias Humanas y Sociales");
+   departamentos.insertarFinal("Ciencias de la Tierra y de la Construccion");
+   departamentos.insertarFinal("Ciencias Medicas");
 
    int cantidad = 0;
    Nodo<std::string>* aux = departamentos.getCabeza();

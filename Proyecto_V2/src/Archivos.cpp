@@ -194,7 +194,7 @@ void guardarAsignaturas(Lista_Doble<Asignatura>& asignaturas){
                 archivo << "," << f.getDia() << "," << f.getMes() << "," << f.getAnio();
             }
         }
-        archivo << ";" << a.getSede() << ";" << a.getDepartamento() << endl;
+        archivo << ";" << a.getDepartamento() << endl;
         cantidad++;
     }
     archivo.close();
@@ -245,24 +245,24 @@ void cargarAsignaturas(Lista_Doble<Asignatura>& asignaturas){
             cout << "Horarios invalidos o repetidos en NRC " << nrcTxt << " (se ignora la asignatura)" << endl;
             continue;
         }
-        string sede, departamento;
-        if (getline(ss, sede, ';') && !sede.empty())
-            asignatura.setSede(sede);
-        if (getline(ss, departamento, ';') && !departamento.empty())
+        string departamento;
+        if (getline(ss, departamento, ';') &&
+            (departamento == "Matriz" || departamento == "Latacunga" ||
+             departamento == "Santo Domingo" || departamento == "Sin definir")){
+            getline(ss, departamento, ';');
+        }
+        if (!departamento.empty())
             asignatura.setDepartamento(departamento);
 
-        // Los registros antiguos pueden no tener sede definida.
-        if (sede == "Matriz" || sede == "Latacunga" || sede == "Santo Domingo"){
-            Calendario calendario(sede);
-            Nodo<Horario>* h = asignatura.getHorarios().getCabeza();
-            while (h != nullptr){
-                Horario& horario = h->getDato();
-                if (!horario.esSemanal() && !horario.esValido(calendario)){
-                    valido = false;
-                    break;
-                }
-                h = h->getSiguiente();
+        Calendario calendario;
+        Nodo<Horario>* h = asignatura.getHorarios().getCabeza();
+        while (h != nullptr){
+            Horario& horario = h->getDato();
+            if (!horario.esSemanal() && !horario.esValido(calendario)){
+                valido = false;
+                break;
             }
+            h = h->getSiguiente();
         }
         if (!valido){
             cout << "Fecha no laboral en NRC " << nrcTxt << " (se ignora la asignatura)" << endl;

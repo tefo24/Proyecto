@@ -33,12 +33,11 @@ void mostrarMenuPrincipal(){
         else if (hoy.esFinDeSemana())
             cout << "Asistencia: fin de semana." << endl;
         else {
-            Calendario matriz("Matriz");
-            Calendario latacunga("Latacunga");
-            Calendario santoDomingo("Santo Domingo");
-            cout << "Matriz: " << (matriz.esLaboral(hoy) ? "Laboral" : "No laboral") << endl;
-            cout << "Latacunga: " << (latacunga.esLaboral(hoy) ? "Laboral" : "No laboral") << endl;
-            cout << "Santo Domingo: " << (santoDomingo.esLaboral(hoy) ? "Laboral" : "No laboral") << endl;
+            Calendario calendario;
+            if (calendario.esLaboral(hoy))
+                cout << "Asistencia: dia laboral." << endl;
+            else
+                cout << "Asistencia: " << calendario.motivoNoLaboral(hoy) << "." << endl;
         }
     } else {
         cout << "No se pudo obtener la fecha y hora del sistema." << endl;
@@ -84,14 +83,16 @@ void menuDocentes(Lista_Doble<Docente>& docentes, Lista_Doble<Asignatura>& asign
         cout << "3. Eliminar docente" << endl;
         cout << "4. Imprimir docentes" << endl;
         cout << "5. Asignar asignatura a un docente (NRC ordenados)" << endl;
+        cout << "6. Ver tabla hash de correos" << endl;
         cout << "0. Volver" << endl;
-        opcion = leerEnteroRango("Opcion: ", 0, 5);
+        opcion = leerEnteroRango("Opcion: ", 0, 6);
         switch (opcion){
             case 1: ingresarDocente(docentes, asignaturas); break;
             case 2: consultarDocente(docentes); break;
             case 3: eliminarDocente(docentes, asignaturas); break;
             case 4: imprimirDocentes(docentes); break;
             case 5: asignarAsignatura(docentes, asignaturas); break;
+            case 6: mostrarTablaCorreos(docentes); break;
         }
     } while (opcion != 0);
 }

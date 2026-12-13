@@ -67,62 +67,6 @@ void Docente::setCorreo(std::string newCorreo)
 }
 
 ////////////////////////////////////////////////////////////////////////
-// Name:       Docente::franjaOcupada(std::string dia, int franja)
-// Purpose:    Implementation of Docente::franjaOcupada()
-// Parameters:
-// - dia
-// - franja
-// Return:     bool
-////////////////////////////////////////////////////////////////////////
-
-bool Docente::franjaOcupada(std::string dia, int franja)
-{
-   Nodo<Asignatura>* actual = asignaturas.getCabeza();
-   while (actual != nullptr)
-   {
-      Nodo<Horario>* aux = actual->getDato().getHorarios().getCabeza();
-      while (aux != nullptr)
-      {
-         if (aux->getDato().getDia() == dia && aux->getDato().getFranja() == franja)
-         {
-            return true;
-         }
-         aux = aux->getSiguiente();
-      }
-      actual = actual->getSiguiente();
-   }
-   return false;
-}
-
-////////////////////////////////////////////////////////////////////////
-// Name:       Docente::contarFranjasDia(std::string dia)
-// Purpose:    Implementation of Docente::contarFranjasDia()
-// Parameters:
-// - dia
-// Return:     int
-////////////////////////////////////////////////////////////////////////
-
-int Docente::contarFranjasDia(std::string dia)
-{
-   int contador = 0;
-   Nodo<Asignatura>* actual = asignaturas.getCabeza();
-   while (actual != nullptr)
-   {
-      Nodo<Horario>* aux = actual->getDato().getHorarios().getCabeza();
-      while (aux != nullptr)
-      {
-         if (aux->getDato().getDia() == dia)
-         {
-            contador++;
-         }
-         aux = aux->getSiguiente();
-      }
-      actual = actual->getSiguiente();
-   }
-   return contador;
-}
-
-////////////////////////////////////////////////////////////////////////
 // Name:       Docente::Docente(std::string cedula, std::string nombre, std::string apellido, std::string correo)
 // Purpose:    Implementation of Docente::Docente()
 // Parameters:
@@ -179,22 +123,11 @@ void Docente::imprimir(void)
    std::cout << "   ------------------------------" << std::endl;
 }
 
-// Las asignaturas antiguas sin sede definida se consideran ocupadas
-// cuando coincide su horario, para no permitir cruces por falta de datos.
-static bool sedeConocida(std::string sede)
-{
-   return sede == "Matriz" || sede == "Latacunga" || sede == "Santo Domingo";
-}
-
 static bool claseEnFecha(Asignatura& asignatura, Horario& horario, Fecha fecha)
 {
    if (!horario.coincideFecha(fecha))
       return false;
-
-   if (!sedeConocida(asignatura.getSede()))
-      return true;
-
-   Calendario calendario(asignatura.getSede());
+   Calendario calendario;
    return calendario.esLaboral(fecha);
 }
 
@@ -236,10 +169,6 @@ int Docente::contarFranjasDia(Fecha fecha)
    return contador;
 }
 
-int Docente::cargaHorariaDia(Fecha fecha)
-{
-   return contarFranjasDia(fecha) * 2;
-}
 
 // Comprueba toda la asignatura antes de modificar las listas.
 bool Docente::puedeAsignar(Asignatura& asignatura, bool mostrarError)

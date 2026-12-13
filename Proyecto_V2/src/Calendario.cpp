@@ -4,8 +4,7 @@
 #include <iomanip>
 using namespace std;
 
-Calendario::Calendario(string sede) {
-    this->sede = sede;
+Calendario::Calendario() {
     generarDias();
 }
 
@@ -17,44 +16,17 @@ void Calendario::generarDias() {
     }
 }
 
-bool Calendario::esSedeValida() {
-    return sede == "Matriz" || sede == "Latacunga" ||
-           sede == "Santo Domingo";
-}
-
 // Lunes = 0, domingo = 6, como en el calendario original.
 int Calendario::diaSemana(Fecha fecha) {
-    int total = 5; // El 01/01/2000 fue sabado.
-    for (int a = 2000; a < fecha.getAnio(); a++) {
-        Fecha primero(1, 1, a);
-        total += primero.esBisiesto() ? 366 : 365;
-    }
-    for (int m = 1; m < fecha.getMes(); m++) {
-        Fecha primero(1, m, fecha.getAnio());
-        total += primero.diasDelMes();
-    }
-    total += fecha.getDia() - 1;
-    return total % 7;
+    string nombre = fecha.obtenerDiaSemana();
+    if (nombre == "Lunes") return 0;
+    if (nombre == "Martes") return 1;
+    if (nombre == "Miercoles") return 2;
+    if (nombre == "Jueves") return 3;
+    if (nombre == "Viernes") return 4;
+    if (nombre == "Sabado") return 5;
+    return 6;
 }
-
-// Algoritmo de Gauss para el intervalo 1900-2099.
-Fecha Calendario::pascua(int anio) {
-    int a = anio % 19;
-    int b = anio % 4;
-    int c = anio % 7;
-    int d = (19 * a + 24) % 30;
-    int e = (2 * b + 4 * c + 6 * d + 5) % 7;
-    int dia = 22 + d + e;
-    int mes = 3;
-    if (dia > 31) {
-        dia -= 31;
-        mes = 4;
-    }
-    if (d == 29 && e == 6) dia = 19;
-    if (d == 28 && e == 6 && a > 10) dia = 18;
-    return Fecha(dia, mes, anio);
-}
-
 Fecha Calendario::trasladar(Fecha fecha) {
     switch (diaSemana(fecha)) {
         case 1: return fecha.sumarDias(-1);
@@ -68,14 +40,7 @@ Fecha Calendario::trasladar(Fecha fecha) {
 
 string Calendario::nombreFeriadoNacional(Fecha fecha) {
     int a = fecha.getAnio();
-    Fecha p = pascua(a);
     if (fecha == Fecha(1, 1, a)) return "Anio Nuevo";
-    if (fecha == p.sumarDias(-48)) return "Lunes de Carnaval";
-    if (fecha == p.sumarDias(-47)) return "Martes de Carnaval";
-    if (fecha == p.sumarDias(-2)) return "Viernes Santo";
-    if (fecha == trasladar(Fecha(1, 5, a))) return "Dia del Trabajo";
-    if (fecha == trasladar(Fecha(24, 5, a))) return "Batalla de Pichincha";
-    if (fecha == trasladar(Fecha(10, 8, a))) return "Primer Grito de Independencia";
     if (fecha == trasladar(Fecha(9, 10, a))) return "Independencia de Guayaquil";
     if (fecha == Fecha(25, 12, a)) return "Navidad";
 
@@ -100,11 +65,7 @@ string Calendario::nombreFeriado(Fecha fecha) {
     string nacional = nombreFeriadoNacional(fecha);
     if (!nacional.empty()) return nacional;
 
-    if (sede == "Santo Domingo" && fecha == Fecha(6, 11, 2026))
-        return "Provincializacion de Santo Domingo";
-    if (sede == "Latacunga" && fecha == Fecha(13, 11, 2026))
-        return "Independencia de Latacunga";
-    if (sede == "Matriz" && fecha == Fecha(7, 12, 2026))
+    if (fecha == Fecha(7, 12, 2026))
         return "Fundacion de Quito";
     return "";
 }
@@ -118,7 +79,7 @@ bool Calendario::esReceso(Fecha fecha) {
 }
 
 bool Calendario::esFeriado(Fecha fecha) {
-    if (!esSedeValida() || !fecha.estaEnPeriodo())
+    if (!fecha.estaEnPeriodo())
         return false;
     return !nombreFeriado(fecha).empty();
 }
@@ -128,8 +89,6 @@ string Calendario::motivoNoLaboral(Fecha fecha) {
         return "Fecha invalida";
     if (!fecha.estaEnPeriodo())
         return "Fuera del periodo academico";
-    if (!esSedeValida())
-        return "Sede invalida";
 
     string motivo = nombreFeriado(fecha);
     if (!motivo.empty())
@@ -161,10 +120,6 @@ const char* Calendario::nombreMes(int mes) {
 
 // Vista mensual del calendario original, limitada al periodo academico.
 void Calendario::imprimir() {
-    if (!esSedeValida()) {
-        cout << "Sede invalida.\n";
-        return;
-    }
     Nodo<Fecha>* aux = dias.getCabeza();
     while (aux != nullptr) {
         Fecha fecha = aux->getDato();
@@ -192,17 +147,9 @@ void Calendario::imprimir() {
 }
 
 // tipo 1: laborales, 2: feriados, 3: todos los no laborables.
-void Calendario::imprimirDias(int tipo, bool inverso) {
-    if (!esSedeValida()) {
-        cout << "Sede invalida.\n";
-        return;
-    }
+void Calendario::imprimirDias(int tipo) {
 
-    Nodo<Fecha>* aux;
-    if (inverso)
-        aux = dias.getCola();
-    else
-        aux = dias.getCabeza();
+    Nodo<Fecha>* aux = dias.getCabeza();
 
     int total = 0;
     while (aux != nullptr) {
@@ -224,36 +171,21 @@ void Calendario::imprimirDias(int tipo, bool inverso) {
             total++;
         }
 
-        if (inverso)
-            aux = aux->getAnterior();
-        else
-            aux = aux->getSiguiente();
+        aux = aux->getSiguiente();
     }
     cout << "Total: " << total << endl;
 }
 
 void Calendario::imprimirLaborales() {
-    imprimirDias(1, false);
-}
-
-void Calendario::imprimirLaboralesInverso() {
-    imprimirDias(1, true);
+    imprimirDias(1);
 }
 
 void Calendario::imprimirFeriados() {
-    imprimirDias(2, false);
-}
-
-void Calendario::imprimirFeriadosInverso() {
-    imprimirDias(2, true);
+    imprimirDias(2);
 }
 
 void Calendario::imprimirNoLaborales() {
-    imprimirDias(3, false);
-}
-
-void Calendario::imprimirNoLaboralesInverso() {
-    imprimirDias(3, true);
+    imprimirDias(3);
 }
 
 int Calendario::contarLaborales() {
@@ -268,43 +200,24 @@ int Calendario::contarLaborales() {
 }
 
 void menuCalendario() {
-    cout << "\n CALENDARIO ACADEMICO SII - 2026\n";
-    cout << "1. Matriz\n2. Latacunga\n3. Santo Domingo\n0. Volver\n";
-    int opcionSede = leerEnteroRango("Sede: ", 0, 3);
-    if (opcionSede == 0)
-        return;
-
-    string sede;
-    switch (opcionSede) {
-        case 1: sede = "Matriz"; break;
-        case 2: sede = "Latacunga"; break;
-        case 3: sede = "Santo Domingo"; break;
-    }
-
-    Calendario calendario(sede);
+    Calendario calendario;
     int opcion;
     do {
-        cout << "\n CALENDARIO - " << sede << endl;
+        cout << "\n CALENDARIO ACADEMICO SII - 2026 (Matriz)" << endl;
         cout << "Periodo: 21/09/2026 - 29/01/2027\n";
         cout << "1. Imprimir laborales\n";
         cout << "2. Imprimir feriados\n";
-        cout << "3. Imprimir laborales en orden inverso\n";
-        cout << "4. Imprimir feriados en orden inverso\n";
-        cout << "5. Imprimir no laborables\n";
-        cout << "6. Imprimir no laborables en orden inverso\n";
-        cout << "7. Consultar una fecha\n";
-        cout << "8. Ver calendario mensual\n";
+        cout << "3. Imprimir no laborables\n";
+        cout << "4. Consultar una fecha\n";
+        cout << "5. Ver calendario mensual\n";
         cout << "0. Volver\n";
-        opcion = leerEnteroRango("Opcion: ", 0, 8);
+        opcion = leerEnteroRango("Opcion: ", 0, 5);
         switch (opcion) {
             case 1: calendario.imprimirLaborales(); break;
             case 2: calendario.imprimirFeriados(); break;
-            case 3: calendario.imprimirLaboralesInverso(); break;
-            case 4: calendario.imprimirFeriadosInverso(); break;
-            case 5: calendario.imprimirNoLaborales(); break;
-            case 6: calendario.imprimirNoLaboralesInverso(); break;
-            case 8: calendario.imprimir(); break;
-            case 7: {
+            case 3: calendario.imprimirNoLaborales(); break;
+            case 5: calendario.imprimir(); break;
+            case 4: {
                 int dia = leerEnteroRango("Dia: ", 1, 31);
                 int mes = leerEnteroRango("Mes: ", 1, 12);
                 int anio = leerEnteroRango("Anio: ", 2026, 2027);

@@ -220,20 +220,6 @@ int Registro::seleccionarHorario(Asignatura asignatura)
    return id_Horario;
 }
 
-////////////////////////////////////////////////////////////////////////
-// Name:       Registro::validarFecha(Horario horario)
-// Purpose:    Implementation of Registro::validarFecha()
-// Parameters:
-// - horario
-// Return:     bool
-////////////////////////////////////////////////////////////////////////
-
-bool Registro::validarFecha(Horario horario)
-{
-   Fecha hoy;
-   Calendario calendario("Matriz");
-   return validarFecha(horario, hoy.fechaActual(), calendario);
-}
 
 ////////////////////////////////////////////////////////////////////////
 // Name:       Registro::Registro(std::string cedula, int nrc, int id_Horario)

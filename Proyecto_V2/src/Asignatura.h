@@ -20,12 +20,10 @@ public:
    void setNrc(int newNrc);
    std::string getNombre(void);
    void setNombre(std::string newNombre);
-   std::string getSede(void);
    std::string getDepartamento(void);
-   void setSede(std::string nuevaSede);
    void setDepartamento(std::string nuevoDepartamento);
    std::string getNrcTexto(void);
-   void seleccionarUbicacion(void);
+   void seleccionarDepartamento(void);
    Lista_Doble<Horario>& getHorarios(void);
    void agregarHorario(Horario horario);
    Asignatura();
@@ -39,7 +37,6 @@ protected:
 private:
    int nrc;
    std::string nombre;
-   std::string sede;
    std::string departamento;
    Lista_Doble<Horario> horarios;
 

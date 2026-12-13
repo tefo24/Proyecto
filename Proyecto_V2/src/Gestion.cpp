@@ -4,9 +4,12 @@
 #include "RadixSort.h"
 #include "ArbolRadix.h"
 #include "Calendario.h"
+#include "TablaHash.h"
 #include <iomanip>
 #include <iostream>
 using namespace std;
+
+const int TAMANIO_HASH = 13;
 
 
 // Los NRC se conservan como int en Asignatura, pero el indice
@@ -39,17 +42,6 @@ static Nodo<Docente>* buscarDocenteRadix(Lista_Doble<Docente>& lista, string ced
     return arbol.buscar(cedula);
 }
 
-
-bool franjaRepetida(Asignatura& asignatura, string dia, int franja){
-    Nodo<Horario>* aux = asignatura.getHorarios().getCabeza();
-    while (aux != nullptr){
-        if (aux->getDato().getDia() == dia && aux->getDato().getFranja() == franja){
-            return true;
-        }
-        aux = aux->getSiguiente();
-    }
-    return false;
-}
 
 // Lee DD/MM/AAAA mediante punteros, sin arreglos ni corchetes.
 static bool leerFechaHorario(Fecha& fecha){
@@ -111,7 +103,7 @@ static int contarFranjasAsignatura(Asignatura& asignatura, Fecha fecha){
 
 // La fecha se solicita antes de mostrar las siete franjas.
 static bool pedirHorario(Asignatura& asignatura, int id){
-    Calendario calendario(asignatura.getSede());
+    Calendario calendario;
     while (true){
         Fecha fecha;
         if (!leerFechaHorario(fecha)) return false;
@@ -150,7 +142,7 @@ static bool pedirHorario(Asignatura& asignatura, int id){
 void ingresarAsignatura(Lista_Doble<Asignatura>& asignaturas){
     string nombre = formatoNombre(leerSoloLetras("Nombre de la asignatura: "));
     Asignatura asignatura(0, nombre);
-    asignatura.seleccionarUbicacion();
+    asignatura.seleccionarDepartamento();
     // No consumir un NRC cuando se cancela antes de registrar la asignatura.
     if (!pedirHorario(asignatura, 1)){
         cout << "Registro cancelado." << endl;
@@ -194,11 +186,6 @@ void agregarHorarioAsignatura(Lista_Doble<Asignatura>& asignaturas){
     int id = nrc * 10 + 1;
     while (asignatura.getHorarios().buscar(Horario(id, "", 0)) != nullptr){
         id++;
-    }
-    if (asignatura.getSede() != "Matriz" && asignatura.getSede() != "Latacunga" &&
-        asignatura.getSede() != "Santo Domingo"){
-        cout << "La asignatura antigua no tiene sede valida. Registre una nueva con su sede." << endl;
-        return;
     }
     if (pedirHorario(asignatura, id))
         cout << "Horario agregado correctamente" << endl;
@@ -271,7 +258,6 @@ static bool mostrarNrcDisponibles(Lista_Doble<Asignatura>& asignaturas, Docente&
             comprobarAsignacion(docente, asignatura, false)){
             cout << setfill('0') << setw(4) << asignatura.getNrc()
                  << setfill(' ') << " - " << asignatura.getNombre()
-                 << " | " << asignatura.getSede()
                  << " | " << asignatura.getDepartamento() << endl;
             asignatura.getHorarios().imprimir();
             hayDisponibles = true;
@@ -292,15 +278,29 @@ static void ocuparHorarios(Asignatura& asignatura){
     }
 }
 
-bool existeCorreo(Lista_Doble<Docente>& docentes, string correo){
+static void cargarCorreos(TablaHash& tabla, Lista_Doble<Docente>& docentes){
     Nodo<Docente>* aux = docentes.getCabeza();
     while (aux != nullptr){
-        if (aux->getDato().getCorreo() == correo){
-            return true;
-        }
+        tabla.insertar(aux->getDato().getCorreo());
         aux = aux->getSiguiente();
     }
-    return false;
+}
+
+bool existeCorreo(Lista_Doble<Docente>& docentes, string correo){
+    TablaHash correos(TAMANIO_HASH);
+    cargarCorreos(correos, docentes);
+    return correos.contiene(correo);
+}
+
+void mostrarTablaCorreos(Lista_Doble<Docente>& docentes){
+    if (docentes.estaVacia()){
+        cout << "No hay docentes registrados" << endl;
+        return;
+    }
+    TablaHash correos(TAMANIO_HASH);
+    cargarCorreos(correos, docentes);
+    cout << "\nTABLA HASH DE CORREOS (" << TAMANIO_HASH << " cubetas, encadenamiento)" << endl;
+    correos.imprimir();
 }
 
 string generarCorreo(string primerNombre, string segundoNombre, string primerApellido, Lista_Doble<Docente>& docentes){
@@ -309,9 +309,11 @@ string generarCorreo(string primerNombre, string segundoNombre, string primerApe
         base += sinTildes(segundoNombre).substr(0, 1);
     }
     base += sinTildes(primerApellido);
+    TablaHash correos(TAMANIO_HASH);
+    cargarCorreos(correos, docentes);
     string correo = base + "@espe.edu.ec";
     int numero = 1;
-    while (existeCorreo(docentes, correo)){
+    while (correos.contiene(correo)){
         correo = base + to_string(numero) + "@espe.edu.ec";
         numero++;
     }
@@ -472,7 +474,7 @@ void registrarEntrada(Lista_Doble<Docente>& docentes, Lista_Doble<Registro>& reg
     int cantidad = 0;
     while (a != nullptr){
         Asignatura& asignatura = a->getDato();
-        Calendario calendario(asignatura.getSede());
+        Calendario calendario;
         Nodo<Horario>* h = asignatura.getHorarios().getCabeza();
         while (h != nullptr){
             Horario& horario = h->getDato();
@@ -504,7 +506,7 @@ void registrarEntrada(Lista_Doble<Docente>& docentes, Lista_Doble<Registro>& reg
     for (int i = 1; i < opcion; i++) elegido = elegido->getSiguiente();
     Asignatura& asignatura = *elegido->getDato().asignatura;
     Horario& horario = *elegido->getDato().horario;
-    Calendario calendario(asignatura.getSede());
+    Calendario calendario;
     ahora = ahora.horaActual();
     Registro registro(cedula, asignatura.getNrc(), horario.getId_Horario());
     if (!registro.registrarEntrada(ahora, horario, calendario)){
@@ -543,7 +545,7 @@ void registrarSalida(Lista_Doble<Docente>& docentes, Lista_Doble<Registro>& regi
                 Asignatura& asignatura = nodoAsignatura->getDato();
                 Nodo<Horario>* nodoHorario = asignatura.getHorarios().buscar(Horario(r.getId_Horario(), "", 0));
                 if (nodoHorario != nullptr){
-                    Calendario calendario(asignatura.getSede());
+                    Calendario calendario;
                     if (r.registrarSalida(ahora, nodoHorario->getDato(), calendario)){
                         cout << "Salida registrada: ";
                         ahora.imprimir();
@@ -556,7 +558,7 @@ void registrarSalida(Lista_Doble<Docente>& docentes, Lista_Doble<Registro>& regi
         aux = aux->getSiguiente();
     }
     if (pendienteHoy)
-        cout << "Salida no permitida: verifique la fecha, sede y el plazo de 10 minutos antes o despues del fin." << endl;
+        cout << "Salida no permitida: verifique la fecha y el plazo de 10 minutos antes o despues del fin." << endl;
     else
         cout << "No tiene una entrada de hoy pendiente de salida." << endl;
 }
