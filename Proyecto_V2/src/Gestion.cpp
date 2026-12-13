@@ -102,7 +102,7 @@ static int contarFranjasAsignatura(Asignatura& asignatura, Fecha fecha){
 }
 
 // La fecha se solicita antes de mostrar las siete franjas.
-static bool pedirHorario(Asignatura& asignatura, int id){
+static bool pedirHorarioFecha(Asignatura& asignatura, int id){
     Calendario calendario;
     while (true){
         Fecha fecha;
@@ -137,6 +137,55 @@ static bool pedirHorario(Asignatura& asignatura, int id){
         asignatura.agregarHorario(Horario(id, fecha, franja));
         return true;
     }
+}
+
+static bool horarioChoca(Asignatura& asignatura, Horario nuevo){
+    Nodo<Horario>* aux = asignatura.getHorarios().getCabeza();
+    while (aux != nullptr){
+        if (aux->getDato().seCruza(nuevo))
+            return true;
+        aux = aux->getSiguiente();
+    }
+    return false;
+}
+
+static bool pedirHorarioSemanal(Asignatura& asignatura, int id){
+    string dia = leerDia();
+    Horario primero(id, dia, 1);
+    if (contarFranjasAsignatura(asignatura, primero.getFecha()) >= 3){
+        cout << "Esta asignatura ya tiene tres franjas los " << dia << "." << endl;
+        return false;
+    }
+    cout << "Franjas para todos los " << dia << endl;
+    for (int i = 1; i <= 7; i++){
+        int inicio = 7 + (i - 1) * 2;
+        cout << i << ". " << setfill('0') << setw(2) << inicio
+             << ":00 - " << setw(2) << inicio + 2 << ":00" << setfill(' ');
+        if (horarioChoca(asignatura, Horario(id, dia, i)))
+            cout << " (OCUPADA)";
+        else
+            cout << " (DISPONIBLE)";
+        cout << endl;
+    }
+    int franja = leerEnteroRango("Seleccione franja (0 para cancelar): ", 0, 7);
+    while (franja != 0 && horarioChoca(asignatura, Horario(id, dia, franja))){
+        cout << "Esa franja ya esta ocupada." << endl;
+        franja = leerEnteroRango("Seleccione otra franja (0 para cancelar): ", 0, 7);
+    }
+    if (franja == 0) return false;
+    asignatura.agregarHorario(Horario(id, dia, franja));
+    return true;
+}
+
+static bool pedirHorario(Asignatura& asignatura, int id){
+    cout << "\nTIPO DE HORARIO" << endl;
+    cout << "1. Todas las semanas (elegir dia)" << endl;
+    cout << "2. Una fecha especifica" << endl;
+    cout << "0. Cancelar" << endl;
+    int tipo = leerEnteroRango("Opcion: ", 0, 2);
+    if (tipo == 0) return false;
+    if (tipo == 1) return pedirHorarioSemanal(asignatura, id);
+    return pedirHorarioFecha(asignatura, id);
 }
 
 void ingresarAsignatura(Lista_Doble<Asignatura>& asignaturas){
@@ -284,12 +333,6 @@ static void cargarCorreos(TablaHash& tabla, Lista_Doble<Docente>& docentes){
         tabla.insertar(aux->getDato().getCorreo());
         aux = aux->getSiguiente();
     }
-}
-
-bool existeCorreo(Lista_Doble<Docente>& docentes, string correo){
-    TablaHash correos(TAMANIO_HASH);
-    cargarCorreos(correos, docentes);
-    return correos.contiene(correo);
 }
 
 void mostrarTablaCorreos(Lista_Doble<Docente>& docentes){

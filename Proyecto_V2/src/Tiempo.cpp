@@ -190,8 +190,7 @@ Tiempo Tiempo::horaActual(void)
       return Tiempo(-1, -1, -1);
 
    Tiempo actual(local->tm_hour, local->tm_min, local->tm_sec);
-   Fecha hoy(local->tm_mday, local->tm_mon + 1, local->tm_year + 1900);
-   actual.setFecha(hoy);
+   actual.setFecha(fecha.fechaActual());
    return actual;
 }
 

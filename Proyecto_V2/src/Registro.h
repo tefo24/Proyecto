@@ -10,8 +10,6 @@
 
 #include <string>
 #include "Tiempo.h"
-#include "Docente.h"
-#include "Asignatura.h"
 #include "Horario.h"
 
 class Registro
@@ -31,9 +29,6 @@ public:
    bool registrarSalida(Tiempo actual, Horario& horario, Calendario& calendario);
    bool tieneEntrada(void);
    bool tieneSalida(void);
-   int seleccionarAsignatura(Docente docente);
-   int seleccionarHorario(Asignatura asignatura);
-   bool validarFecha(Horario& horario, Fecha fecha, Calendario& calendario);
    Registro(std::string cedula, int nrc, int id_Horario);
    bool operator==(Registro otro);
    void imprimir(void);

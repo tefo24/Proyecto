@@ -20,7 +20,6 @@ void eliminarDocente(Lista_Doble<Docente>& docentes, Lista_Doble<Asignatura>& as
 void imprimirDocentes(Lista_Doble<Docente>& docentes);
 void asignarAsignatura(Lista_Doble<Docente>& docentes, Lista_Doble<Asignatura>& asignaturas);
 bool puedeAsignar(Docente& docente, Asignatura& asignatura);
-bool existeCorreo(Lista_Doble<Docente>& docentes, std::string correo);
 void mostrarTablaCorreos(Lista_Doble<Docente>& docentes);
 std::string generarCorreo(std::string primerNombre, std::string segundoNombre, std::string primerApellido, Lista_Doble<Docente>& docentes);
 

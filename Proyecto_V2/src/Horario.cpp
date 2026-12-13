@@ -207,25 +207,7 @@ void Horario::asignarFranja(int numFranja)
    hora_Fin.setFecha(fecha);
 }
 
-////////////////////////////////////////////////////////////////////////
-// Name:       Horario::mostrarFranjas()
-// Purpose:    Implementation of Horario::mostrarFranjas()
-// Return:     void
-////////////////////////////////////////////////////////////////////////
-
-void Horario::mostrarFranjas(void)
-{
-   std::cout << std::endl;
-   for (int i = 1; i <= 7; i++)
-   {
-      int inicio = 7 + (i - 1) * 2;
-      std::cout << i << ". ";
-      if (inicio < 10) std::cout << "0";
-      std::cout << inicio << ":00 - ";
-      if (inicio + 2 < 10) std::cout << "0";
-      std::cout << inicio + 2 << ":00" << std::endl;
-   }
-}  
+  
 
 ////////////////////////////////////////////////////////////////////////
 // Name:       Horario::generarFecha()

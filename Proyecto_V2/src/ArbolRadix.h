@@ -131,11 +131,6 @@ public:
         return nodo->dato;
     }
 
-    // Devuelve la rama que contiene las claves con ese prefijo.
-    // Sus hermanos no forman parte del resultado.
-    NodoRadix<T>* buscarPrefijo(std::string prefijo) {
-        return localizar(prefijo, true);
-    }
 };
 
 #endif

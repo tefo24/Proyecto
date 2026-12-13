@@ -13,10 +13,10 @@ std::string leerTexto(std::string mensaje);
 std::string leerSoloLetras(std::string mensaje);
 std::string leerNombreIndividual(std::string mensaje);
 std::string leerSoloLetrasOpcional(std::string mensaje);
+std::string leerDia();
 std::string leerCedula();
 int leerNRC();
 std::string formatoNombre(std::string texto);
 std::string sinTildes(std::string texto);
-std::string leerDia();
 
 #endif

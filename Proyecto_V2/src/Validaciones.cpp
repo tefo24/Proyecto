@@ -212,8 +212,14 @@ string sinTildes(string texto){
 }
 
 string leerDia(){
-    cout << "\n1. Lunes\n2. Martes\n3. Miercoles\n4. Jueves\n5. Viernes\n";
-    switch (leerEnteroRango("Escoja el dia (1-5): ", 1, 5)){
+    cout << endl;
+    cout << "1. Lunes" << endl;
+    cout << "2. Martes" << endl;
+    cout << "3. Miercoles" << endl;
+    cout << "4. Jueves" << endl;
+    cout << "5. Viernes" << endl;
+    int opcion = leerEnteroRango("Escoja el dia (1-5): ", 1, 5);
+    switch (opcion){
         case 1: return "Lunes";
         case 2: return "Martes";
         case 3: return "Miercoles";

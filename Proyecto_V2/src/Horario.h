@@ -40,7 +40,6 @@ public:
    bool operator==(Horario otro);
    void imprimir(void);
    void asignarFranja(int numFranja);
-   void mostrarFranjas(void);
    void generarFecha(void);
    bool estaOcupado(void);
    void ocupar(void);

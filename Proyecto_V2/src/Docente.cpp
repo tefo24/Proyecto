@@ -123,7 +123,7 @@ void Docente::imprimir(void)
    std::cout << "   ------------------------------" << std::endl;
 }
 
-static bool claseEnFecha(Asignatura& asignatura, Horario& horario, Fecha fecha)
+static bool claseEnFecha(Horario& horario, Fecha fecha)
 {
    if (!horario.coincideFecha(fecha))
       return false;
@@ -141,7 +141,7 @@ bool Docente::franjaOcupada(Fecha fecha, int franja)
       while (aux != nullptr)
       {
          Horario& horario = aux->getDato();
-         if (horario.getFranja() == franja && claseEnFecha(asignatura, horario, fecha))
+         if (horario.getFranja() == franja && claseEnFecha(horario, fecha))
             return true;
          aux = aux->getSiguiente();
       }
@@ -160,7 +160,7 @@ int Docente::contarFranjasDia(Fecha fecha)
       Nodo<Horario>* aux = asignatura.getHorarios().getCabeza();
       while (aux != nullptr)
       {
-         if (claseEnFecha(asignatura, aux->getDato(), fecha))
+         if (claseEnFecha(aux->getDato(), fecha))
             contador++;
          aux = aux->getSiguiente();
       }
@@ -202,7 +202,7 @@ bool Docente::puedeAsignar(Asignatura& asignatura, bool mostrarError)
       bool hayClase = false;
       while (fecha.estaEnPeriodo())
       {
-         if (claseEnFecha(asignatura, horario, fecha))
+         if (claseEnFecha(horario, fecha))
          {
             hayClase = true;
             break;
@@ -227,7 +227,7 @@ bool Docente::puedeAsignar(Asignatura& asignatura, bool mostrarError)
       while (aux != nullptr)
       {
          Horario& horario = aux->getDato();
-         if (claseEnFecha(asignatura, horario, fecha))
+         if (claseEnFecha(horario, fecha))
          {
             nuevas++;
             if (franjaOcupada(fecha, horario.getFranja()))
@@ -244,7 +244,7 @@ bool Docente::puedeAsignar(Asignatura& asignatura, bool mostrarError)
             while (otro != nullptr)
             {
                if (otro->getDato().getFranja() == horario.getFranja() &&
-                   claseEnFecha(asignatura, otro->getDato(), fecha))
+                   claseEnFecha(otro->getDato(), fecha))
                {
                   if (mostrarError) std::cout << "La asignatura tiene franjas repetidas\n";
                   return false;

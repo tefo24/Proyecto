@@ -5,16 +5,12 @@
  * Purpose: Implementation of the class Registro
  ***********************************************************************/
 
-#include "Asignatura.h"
 #include "Horario.h"
 #include "Tiempo.h"
-#include "Docente.h"
 #include "Registro.h"
-#include "Validaciones.h"
 #include <iostream>
 #include <iomanip>
 #include "Calendario.h"
-#include "RadixSort.h"
 
 ////////////////////////////////////////////////////////////////////////
 // Name:       Registro::getCedula()
@@ -150,78 +146,6 @@ bool Registro::registrarSalida(Tiempo hora_Actual)
 }
 
 ////////////////////////////////////////////////////////////////////////
-// Name:       Registro::seleccionarAsignatura(Docente docente)
-// Purpose:    Implementation of Registro::seleccionarAsignatura()
-// Parameters:
-// - docente
-// Return:     int
-////////////////////////////////////////////////////////////////////////
-
-int Registro::seleccionarAsignatura(Docente docente)
-{
-   Lista_Doble<Asignatura>& asignaturas = docente.getAsignaturas();
-   if (asignaturas.estaVacia())
-   {
-      std::cout << "El docente no tiene asignaturas asignadas." << std::endl;
-      return -1;
-   }
-   RadixSort<Asignatura> radix;
-   radix.ordenar(asignaturas, &Asignatura::getNrc);
-   int contador = 0;
-   Nodo<Asignatura>* actual = asignaturas.getCabeza();
-   while (actual != nullptr)
-   {
-      contador++;
-      std::cout << contador << ". NRC " << actual->getDato().getNrcTexto() << " - " << actual->getDato().getNombre() << std::endl;
-      actual = actual->getSiguiente();
-   }
-   int opcion = leerEnteroRango("Seleccione la asignatura: ", 1, contador);
-   actual = asignaturas.getCabeza();
-   for (int i = 1; i < opcion; i++)
-   {
-      actual = actual->getSiguiente();
-   }
-   nrc = actual->getDato().getNrc();
-   return nrc;
-}
-
-////////////////////////////////////////////////////////////////////////
-// Name:       Registro::seleccionarHorario(Asignatura asignatura)
-// Purpose:    Implementation of Registro::seleccionarHorario()
-// Parameters:
-// - asignatura
-// Return:     int
-////////////////////////////////////////////////////////////////////////
-
-int Registro::seleccionarHorario(Asignatura asignatura)
-{
-   Lista_Doble<Horario>& horarios = asignatura.getHorarios();
-   if (horarios.estaVacia())
-   {
-      std::cout << "La asignatura no tiene horarios registrados." << std::endl;
-      return -1;
-   }
-   int contador = 0;
-   Nodo<Horario>* actual = horarios.getCabeza();
-   while (actual != nullptr)
-   {
-      contador++;
-      std::cout << contador << ".";
-      actual->getDato().imprimir();
-      actual = actual->getSiguiente();
-   }
-   int opcion = leerEnteroRango("Seleccione el horario: ", 1, contador);
-   actual = horarios.getCabeza();
-   for (int i = 1; i < opcion; i++)
-   {
-      actual = actual->getSiguiente();
-   }
-   id_Horario = actual->getDato().getId_Horario();
-   return id_Horario;
-}
-
-
-////////////////////////////////////////////////////////////////////////
 // Name:       Registro::Registro(std::string cedula, int nrc, int id_Horario)
 // Purpose:    Implementation of Registro::Registro()
 // Parameters:
@@ -294,21 +218,6 @@ bool Registro::tieneEntrada(void)
 bool Registro::tieneSalida(void)
 {
    return hora_Salida.esValida();
-}
-
-bool Registro::validarFecha(Horario& horario, Fecha fecha, Calendario& calendario)
-{
-   if (!calendario.esLaboral(fecha))
-   {
-      std::cout << "No hay clases: " << calendario.motivoNoLaboral(fecha) << std::endl;
-      return false;
-   }
-   if (!horario.coincideFecha(fecha))
-   {
-      std::cout << "El horario seleccionado no corresponde a esta fecha." << std::endl;
-      return false;
-   }
-   return true;
 }
 
 // Las sobrecargas con horario y calendario se usan para asistencia nueva.
