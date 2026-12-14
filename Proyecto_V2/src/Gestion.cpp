@@ -43,44 +43,9 @@ static Nodo<Docente>* buscarDocenteRadix(Lista_Doble<Docente>& lista, string ced
 }
 
 
-// ================= ARBOL RADIX GRAFICO (graphics.h / WinBGIm) =================
-// Si el compilador no tiene graphics.h, el resto del proyecto compila igual
-// y la opcion solo muestra un aviso.
-#if defined(__has_include)
-#if __has_include(<graphics.h>)
-#define HAY_GRAPHICS
-#endif
-#endif
+// ================= ARBOL RADIX EN CONSOLA (con sangria) =================
 
-#ifdef HAY_GRAPHICS
-#include <graphics.h>
-
-const int ANCHO_HOJA = 120;   // espacio horizontal por cada hoja
-const int ALTO_NIVEL = 100;   // distancia vertical entre niveles
-const int MARGEN = 40;
-
-// Cantidad de hojas del subarbol: define el ancho que ocupa.
-template <typename T>
-static int contarHojasRadix(NodoRadix<T>* nodo){
-    if (nodo->hijo == nullptr) return 1;
-    int total = 0;
-    for (NodoRadix<T>* h = nodo->hijo; h != nullptr; h = h->hermano)
-        total += contarHojasRadix(h);
-    return total;
-}
-
-// Altura del subarbol en niveles.
-template <typename T>
-static int profundidadRadix(NodoRadix<T>* nodo){
-    int mayor = 0;
-    for (NodoRadix<T>* h = nodo->hijo; h != nullptr; h = h->hermano){
-        int p = profundidadRadix(h);
-        if (p > mayor) mayor = p;
-    }
-    return mayor + 1;
-}
-
-// Hijo con el menor prefijo mayor que el anterior: dibuja los hijos
+// Hijo con el menor prefijo mayor que el anterior: imprime los hijos
 // ordenados sin copiarlos a otra estructura.
 template <typename T>
 static NodoRadix<T>* siguienteHijoRadix(NodoRadix<T>* padre, NodoRadix<T>* anterior){
@@ -92,113 +57,43 @@ static NodoRadix<T>* siguienteHijoRadix(NodoRadix<T>* padre, NodoRadix<T>* anter
     return mejor;
 }
 
-static void textoCentrado(int x, int y, string texto){
-    outtextxy(x, y, const_cast<char*>(texto.c_str()));
-}
-
-// Recorrido recursivo: cada nodo queda centrado sobre las hojas de su subarbol.
+// Recorrido recursivo: cada nivel agrega sangria. "clave" acumula los
+// prefijos desde la raiz para mostrar la clave completa en cada dato.
 template <typename T>
-static void dibujarNodoRadix(NodoRadix<T>* nodo, bool esRaiz, string clave, int nivel, int inicio,
-                             string (T::*etiqueta)(), string (T::*extra)()){
-    int x = MARGEN + inicio * ANCHO_HOJA + contarHojasRadix(nodo) * ANCHO_HOJA / 2;
-    int y = MARGEN + 30 + nivel * ALTO_NIVEL;
-    string texto = esRaiz ? "raiz" : nodo->prefijo;
-    int radio = 10 + 4 * (int)texto.size();
-    if (radio < 22) radio = 22;
-
-    // Primero las aristas y los hijos, luego el circulo encima.
-    int posicion = inicio;
+static void imprimirNodoRadix(NodoRadix<T>* nodo, string sangria, string clave,
+                              string (T::*etiqueta)(), string (T::*extra)()){
     NodoRadix<T>* hijo = siguienteHijoRadix(nodo, (NodoRadix<T>*)nullptr);
     while (hijo != nullptr){
-        int hojas = contarHojasRadix(hijo);
-        int hx = MARGEN + posicion * ANCHO_HOJA + hojas * ANCHO_HOJA / 2;
-        setcolor(LIGHTGRAY);
-        line(x, y, hx, y + ALTO_NIVEL);
-        dibujarNodoRadix(hijo, false, clave + hijo->prefijo, nivel + 1, posicion, etiqueta, extra);
-        posicion += hojas;
-        hijo = siguienteHijoRadix(nodo, hijo);
-    }
-
-    // Paleta: raiz amarilla, prefijo compartido hueco (celeste) y nodo con dato verde.
-    int borde, relleno, letra;
-    if (esRaiz){
-        borde = YELLOW; relleno = YELLOW; letra = BLACK;
-    }else if (nodo->dato != nullptr){
-        borde = LIGHTGREEN; relleno = LIGHTGREEN; letra = BLACK;
-    }else{
-        borde = LIGHTCYAN; relleno = BLACK; letra = LIGHTCYAN;
-    }
-    setcolor(borde);
-    setfillstyle(SOLID_FILL, relleno);
-    fillellipse(x, y, radio, radio);
-    setcolor(letra);
-    textoCentrado(x, y, texto);
-
-    if (nodo->dato != nullptr){
-        T& elemento = nodo->dato->getDato();
-        string nombre = (elemento.*etiqueta)();
-        if (extra != nullptr) nombre += " " + (elemento.*extra)();
-        // La fuente de graphics.h mide 8 px por letra: se recorta para no encimar.
-        if (nombre.size() > 14) nombre = nombre.substr(0, 13) + ".";
-        setcolor(WHITE);
-        textoCentrado(x, y + radio + 12, clave);
-        setcolor(LIGHTGRAY);
-        textoCentrado(x, y + radio + 26, nombre);
+        NodoRadix<T>* siguiente = siguienteHijoRadix(nodo, hijo);
+        bool ultimo = (siguiente == nullptr);
+        string claveHijo = clave + hijo->prefijo;
+        cout << sangria << (ultimo ? "`-- " : "|-- ") << hijo->prefijo;
+        if (hijo->dato != nullptr){
+            T& elemento = hijo->dato->getDato();
+            cout << "   -> " << claveHijo << " " << (elemento.*etiqueta)();
+            if (extra != nullptr) cout << " " << (elemento.*extra)();
+        }
+        cout << endl;
+        imprimirNodoRadix(hijo, sangria + (ultimo ? "    " : "|   "), claveHijo, etiqueta, extra);
+        hijo = siguiente;
     }
 }
-
-template <typename T>
-static void mostrarArbolGrafico(ArbolRadix<T>& arbol, string titulo,
-                                string (T::*etiqueta)(), string (T::*extra)()){
-    NodoRadix<T>* raiz = arbol.getRaiz();
-    int ancho = 2 * MARGEN + contarHojasRadix(raiz) * ANCHO_HOJA;
-    int alto = 2 * MARGEN + 80 + profundidadRadix(raiz) * ALTO_NIVEL;
-    if (ancho < 560) ancho = 560;
-    initwindow(ancho, alto, const_cast<char*>(titulo.c_str()));
-    setbkcolor(BLACK);
-    cleardevice();
-    settextstyle(DEFAULT_FONT, HORIZ_DIR, 1);
-    settextjustify(CENTER_TEXT, CENTER_TEXT);
-    setcolor(WHITE);
-    textoCentrado(ancho / 2, 15, titulo);
-    dibujarNodoRadix(raiz, true, "", 0, 0, etiqueta, extra);
-
-    // Leyenda
-    int ly = alto - 40;
-    setcolor(YELLOW);     setfillstyle(SOLID_FILL, YELLOW);     fillellipse(MARGEN, ly, 7, 7);
-    setcolor(LIGHTCYAN);  setfillstyle(SOLID_FILL, BLACK);      fillellipse(MARGEN + 110, ly, 7, 7);
-    setcolor(LIGHTGREEN); setfillstyle(SOLID_FILL, LIGHTGREEN); fillellipse(MARGEN + 300, ly, 7, 7);
-    settextjustify(LEFT_TEXT, CENTER_TEXT);
-    setcolor(WHITE);
-    outtextxy(MARGEN + 14, ly, const_cast<char*>("Raiz"));
-    outtextxy(MARGEN + 124, ly, const_cast<char*>("Prefijo compartido"));
-    outtextxy(MARGEN + 314, ly, const_cast<char*>("Nodo con dato"));
-    settextjustify(CENTER_TEXT, CENTER_TEXT);
-    setcolor(DARKGRAY);
-    textoCentrado(ancho / 2, alto - 12, "Presione una tecla en esta ventana para cerrar");
-    getch();
-    closegraph();
-}
-#endif
 
 void dibujarArbolAsignaturas(Lista_Doble<Asignatura>& asignaturas){
     if (asignaturas.estaVacia()){
         cout << "No hay asignaturas registradas" << endl;
         return;
     }
-#ifdef HAY_GRAPHICS
     ArbolRadix<Asignatura> arbol;
     Nodo<Asignatura>* aux = asignaturas.getCabeza();
     while (aux != nullptr){
         arbol.insertar(claveNrc(aux->getDato().getNrc()), aux);
         aux = aux->getSiguiente();
     }
-    cout << "Abriendo ventana del arbol (presione una tecla en ella para cerrar)..." << endl;
-    mostrarArbolGrafico<Asignatura>(arbol, "Arbol Radix de asignaturas (NRC)",
-                        &Asignatura::getNombre, (string (Asignatura::*)())nullptr);
-#else
-    cout << "Este compilador no tiene graphics.h instalado." << endl;
-#endif
+    cout << "\nARBOL RADIX DE ASIGNATURAS (clave: NRC)" << endl;
+    cout << "(raiz)" << endl;
+    imprimirNodoRadix<Asignatura>(arbol.getRaiz(), "", "",
+                                  &Asignatura::getNombre, nullptr);
 }
 
 void dibujarArbolDocentes(Lista_Doble<Docente>& docentes){
@@ -206,19 +101,16 @@ void dibujarArbolDocentes(Lista_Doble<Docente>& docentes){
         cout << "No hay docentes registrados" << endl;
         return;
     }
-#ifdef HAY_GRAPHICS
     ArbolRadix<Docente> arbol;
     Nodo<Docente>* aux = docentes.getCabeza();
     while (aux != nullptr){
         arbol.insertar(aux->getDato().getCedula(), aux);
         aux = aux->getSiguiente();
     }
-    cout << "Abriendo ventana del arbol (presione una tecla en ella para cerrar)..." << endl;
-    mostrarArbolGrafico<Docente>(arbol, "Arbol Radix de docentes (cedula)",
-                        &Docente::getNombre, &Docente::getApellido);
-#else
-    cout << "Este compilador no tiene graphics.h instalado." << endl;
-#endif
+    cout << "\nARBOL RADIX DE DOCENTES (clave: cedula)" << endl;
+    cout << "(raiz)" << endl;
+    imprimirNodoRadix<Docente>(arbol.getRaiz(), "", "",
+                               &Docente::getNombre, &Docente::getApellido);
 }
 
 // Lee DD/MM/AAAA mediante punteros, sin arreglos ni corchetes.

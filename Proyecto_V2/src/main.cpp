@@ -63,7 +63,7 @@ void menuAsignaturas(Lista_Doble<Asignatura>& asignaturas, Lista_Doble<Docente>&
         cout << "3. Consultar asignatura (Arbol Radix)" << endl;
         cout << "4. Eliminar asignatura" << endl;
         cout << "5. Imprimir asignaturas (Radix Sort)" << endl;
-        cout << "6. Ver arbol radix grafico (NRC)" << endl;
+        cout << "6. Ver arbol radix (NRC)" << endl;
         cout << "0. Volver" << endl;
         opcion = leerEnteroRango("Opcion: ", 0, 6);
         switch (opcion){
@@ -88,7 +88,7 @@ void menuDocentes(Lista_Doble<Docente>& docentes, Lista_Doble<Asignatura>& asign
         cout << "4. Imprimir docentes" << endl;
         cout << "5. Asignar asignatura a un docente (NRC ordenados)" << endl;
         cout << "6. Ver tabla hash de correos" << endl;
-        cout << "7. Ver arbol radix grafico (cedulas)" << endl;
+        cout << "7. Ver arbol radix (cedulas)" << endl;
         cout << "0. Volver" << endl;
         opcion = leerEnteroRango("Opcion: ", 0, 7);
         switch (opcion){
