@@ -53,7 +53,8 @@ void mostrarMenuPrincipal(){
 }
 
 
-void menuAsignaturas(Lista_Doble<Asignatura>& asignaturas){
+// Se guarda despues de cada operacion para no perder datos si se cierra la ventana.
+void menuAsignaturas(Lista_Doble<Asignatura>& asignaturas, Lista_Doble<Docente>& docentes, Lista_Doble<Registro>& registros){
     int opcion;
     do {
         encabezado("GESTION DE ASIGNATURAS");
@@ -62,19 +63,22 @@ void menuAsignaturas(Lista_Doble<Asignatura>& asignaturas){
         cout << "3. Consultar asignatura (Arbol Radix)" << endl;
         cout << "4. Eliminar asignatura" << endl;
         cout << "5. Imprimir asignaturas (Radix Sort)" << endl;
+        cout << "6. Ver arbol radix grafico (NRC)" << endl;
         cout << "0. Volver" << endl;
-        opcion = leerEnteroRango("Opcion: ", 0, 5);
+        opcion = leerEnteroRango("Opcion: ", 0, 6);
         switch (opcion){
             case 1: ingresarAsignatura(asignaturas); break;
             case 2: agregarHorarioAsignatura(asignaturas); break;
             case 3: consultarAsignatura(asignaturas); break;
             case 4: eliminarAsignatura(asignaturas); break;
             case 5: imprimirAsignaturas(asignaturas); break;
+            case 6: dibujarArbolAsignaturas(asignaturas); break;
         }
+        if (opcion != 0) guardarTodo(asignaturas, docentes, registros);
     } while (opcion != 0);
 }
 
-void menuDocentes(Lista_Doble<Docente>& docentes, Lista_Doble<Asignatura>& asignaturas){
+void menuDocentes(Lista_Doble<Docente>& docentes, Lista_Doble<Asignatura>& asignaturas, Lista_Doble<Registro>& registros){
     int opcion;
     do {
         encabezado("GESTION DE DOCENTES");
@@ -84,8 +88,9 @@ void menuDocentes(Lista_Doble<Docente>& docentes, Lista_Doble<Asignatura>& asign
         cout << "4. Imprimir docentes" << endl;
         cout << "5. Asignar asignatura a un docente (NRC ordenados)" << endl;
         cout << "6. Ver tabla hash de correos" << endl;
+        cout << "7. Ver arbol radix grafico (cedulas)" << endl;
         cout << "0. Volver" << endl;
-        opcion = leerEnteroRango("Opcion: ", 0, 6);
+        opcion = leerEnteroRango("Opcion: ", 0, 7);
         switch (opcion){
             case 1: ingresarDocente(docentes, asignaturas); break;
             case 2: consultarDocente(docentes); break;
@@ -93,7 +98,9 @@ void menuDocentes(Lista_Doble<Docente>& docentes, Lista_Doble<Asignatura>& asign
             case 4: imprimirDocentes(docentes); break;
             case 5: asignarAsignatura(docentes, asignaturas); break;
             case 6: mostrarTablaCorreos(docentes); break;
+            case 7: dibujarArbolDocentes(docentes); break;
         }
+        if (opcion != 0) guardarTodo(asignaturas, docentes, registros);
     } while (opcion != 0);
 }
 
@@ -109,8 +116,8 @@ int main(){
         mostrarMenuPrincipal();
         opcion = leerEnteroRango("Opcion: ", 0, 6);
         switch (opcion){
-            case 1: menuAsignaturas(asignaturas); guardarTodo(asignaturas, docentes, registros); break;
-            case 2: menuDocentes(docentes, asignaturas); guardarTodo(asignaturas, docentes, registros); break;
+            case 1: menuAsignaturas(asignaturas, docentes, registros); break;
+            case 2: menuDocentes(docentes, asignaturas, registros); break;
             case 3: registrarEntrada(docentes, registros); guardarTodo(asignaturas, docentes, registros); break;
             case 4: registrarSalida(docentes, registros); guardarTodo(asignaturas, docentes, registros); break;
             case 5: imprimirRegistros(registros); break;

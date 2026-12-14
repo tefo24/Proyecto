@@ -218,7 +218,8 @@ void menuCalendario() {
             case 3: calendario.imprimirNoLaborales(); break;
             case 5: calendario.imprimir(); break;
             case 4: {
-                int dia = leerEnteroRango("Dia: ", 1, 31);
+                int dia = leerEnteroRango("Dia (0 para cancelar): ", 0, 31);
+                if (dia == 0) break;
                 int mes = leerEnteroRango("Mes: ", 1, 12);
                 int anio = leerEnteroRango("Anio: ", 2026, 2027);
                 Fecha fecha(dia, mes, anio);

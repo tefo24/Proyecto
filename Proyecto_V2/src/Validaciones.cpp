@@ -109,10 +109,12 @@ string leerTexto(string mensaje){
     }
 }
 
+// En todas las lecturas de datos, escribir 0 cancela la operacion:
+// las funciones de texto devuelven "0" y leerNRC devuelve 0.
 string leerSoloLetras(string mensaje){
     while (true){
         string entrada = leerLinea(mensaje);
-        if (soloLetras(entrada)) return entrada;
+        if (entrada == "0" || soloLetras(entrada)) return entrada;
         cout << "Error: solo se permiten letras y espacios.\n";
     }
 }
@@ -120,7 +122,7 @@ string leerSoloLetras(string mensaje){
 string leerNombreIndividual(string mensaje){
     while (true){
         string entrada = leerLinea(mensaje);
-        if (soloPalabra(entrada)) return entrada;
+        if (entrada == "0" || soloPalabra(entrada)) return entrada;
         cout << "Error: ingrese una palabra, solo letras, sin espacios.\n";
     }
 }
@@ -128,26 +130,24 @@ string leerNombreIndividual(string mensaje){
 string leerSoloLetrasOpcional(string mensaje){
     while (true){
         string entrada = leerLinea(mensaje);
-        if (entrada.empty() || soloPalabra(entrada)) return entrada;
+        if (entrada.empty() || entrada == "0" || soloPalabra(entrada)) return entrada;
         cout << "Error: ingrese una palabra o presione ENTER para omitir.\n";
     }
 }
 
 string leerCedula(){
     while (true){
-        string entrada = leerLinea("Cedula (10 digitos): ");
-        if (validarCedula(entrada)) return entrada;
+        string entrada = leerLinea("Cedula (10 digitos, 0 para cancelar): ");
+        if (entrada == "0" || validarCedula(entrada)) return entrada;
         cout << "Error: cedula ecuatoriana no valida.\n";
     }
 }
 
 int leerNRC(){
     while (true){
-        string entrada = leerLinea("NRC (0001-9999): ");
-        if (soloNumeros(entrada) && entrada.size() <= 4){
-            int n = atoi(entrada.c_str());
-            if (n >= 1) return n;
-        }
+        string entrada = leerLinea("NRC (0001-9999, 0 para cancelar): ");
+        if (soloNumeros(entrada) && entrada.size() <= 4)
+            return atoi(entrada.c_str());
         cout << "Error: ingrese un NRC entre 0001 y 9999.\n";
     }
 }

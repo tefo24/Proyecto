@@ -119,6 +119,11 @@ public:
         return true;
     }
 
+    // Permite recorrer el arbol desde fuera (para dibujarlo).
+    NodoRadix<T>* getRaiz() {
+        return raiz;
+    }
+
     // Devuelve el nodo original de la lista, no una copia.
     Nodo<T>* buscar(std::string clave) {
         if (clave.empty()) {
